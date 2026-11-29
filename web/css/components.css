@@ -587,3 +587,11 @@
 .hero__info[hidden] {
   display: none;
 }
+
+.sidebar__admin[hidden] {
+  display: none;
+}
+
+.sidebar__profile[hidden] {
+  display: none;
+}

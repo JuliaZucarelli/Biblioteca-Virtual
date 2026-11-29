@@ -7,7 +7,8 @@ export class Livro {
         public ano : number, 
         public genero : string, 
         public sinopse: string,
-        public capa: string = "" // caminho da imagem da capa (opcional)
+        public capa: string = "",
+        public editora : string = ""
     ) {
         // verificação de possíveis falhas 
         if (!id.trim()) {

@@ -175,3 +175,6 @@
   stroke-width: 2;
 }
 
+.sidebar__admin[hidden] + .sidebar__profile {
+  margin-top: auto;
+}

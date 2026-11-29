@@ -58,7 +58,8 @@ function iniciarCadastroLivro(): void {
                 ano : Number(campos.get("ano")),
                 isbn : String(campos.get("isbn") ?? ""),
                 sinopse : String(campos.get("descricao") ?? ""),
-                capa : String(campos.get("capa") ?? "").trim()
+                capa : String(campos.get("capa") ?? "").trim(),
+                editora : String(campos.get("editora") ?? "").trim()
             })
 
             mensagem.textContent = 

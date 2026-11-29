@@ -94,6 +94,7 @@ describe.each(implementacoes)("API REST de livros (repositório: %s)", (_nome, c
                 genero: "Literatura russa",
                 sinopse: expect.stringContaining("São Petersburgo"),
                 capa: "/img/noites-brancas.jpg",
+                editora: "",
                 total: 3,
                 disponiveis: 2,
             })
@@ -186,6 +187,7 @@ describe.each(implementacoes)("API REST de livros (repositório: %s)", (_nome, c
                 genero: "Romance",
                 sinopse: "Bentinho e a dúvida sobre Capitu.",
                 capa: "/img/dom-casmurro.jpg",
+                editora: "",
                 total: 0,
                 disponiveis: 0,
             })
@@ -319,6 +321,25 @@ describe.each(implementacoes)("API REST de livros (repositório: %s)", (_nome, c
 
             expect(res.status).toBe(409)
             expect(res.body).toEqual({ erro: "Já existe um livro cadastrado com este ISBN." })
+        })
+
+        it("salva a editora e a recupera na consulta do livro", async () => {
+            const cadastro = await request(app)
+                .post("/api/livros")
+                .set("Authorization", `Bearer ${tokenAdmin}`)
+                .send({
+                    ...livroValido,
+                    editora: "  Editora de teste  "
+                })
+                .expect(201)
+
+            expect(cadastro.body.editora).toBe("Editora de teste")
+
+            const consulta = await request(app)
+                .get(cadastro.headers.location!)
+                .expect(200)
+
+            expect(consulta.body.editora).toBe("Editora de teste")
         })
     })
 

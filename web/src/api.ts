@@ -10,6 +10,7 @@ export interface LivroResumo {
     capa  : string
     total : number // quantos exemplares existem
     disponiveis : number 
+    editora : string
 }
 
 // descreve os campos enviados pelo formulário
@@ -69,6 +70,7 @@ export interface DadosCadastroLivro {
     genero : string
     sinopse : string
     capa : string
+    editora : string
 }
 
 // função para busca de livro - entrega uma lista de livros

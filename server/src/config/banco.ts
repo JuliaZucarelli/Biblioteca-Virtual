@@ -15,5 +15,20 @@ export function abrirBanco(caminho: string = ":memory:"): Banco {
     const banco = new Database(caminho)
     banco.pragma("foreign_keys = ON") // o SQLite só respeita chaves estrangeiras se isso estiver ligado
     banco.exec(SCHEMA_SQL)
+
+    const colunasLivros = banco
+        // consulta as colunas da tabela
+        .prepare("PRAGMA table_info(livros)")
+        .all() as Array<{ name : string}>
+
+    //some: verifica se editora já existe 
+    const possuiEditora = colunasLivros.some(coluna => coluna.name === "editora")
+
+    // acrescenta a coluna somente quando necessário, evitando tentar criá-lo novamente a cada inicialiação
+    // ALTER TABLE: modifica a tabela existente sem apagar seus registros
+    if(!possuiEditora) {
+        banco.exec("ALTER TABLE livros ADD COLUMN editora TEXT NOT NULL DEFAULT ''")
+    }
+
     return banco
 }
