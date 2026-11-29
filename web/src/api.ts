@@ -58,6 +58,10 @@ export interface EmprestimoResumo {
     ativo : boolean
     dataEmprestimo : string
     atrasado : boolean
+    dataDevolucao : string | null // preenchida quando o livro já foi devolvido
+    renovacoes : number
+    diasDeAtraso : number
+    multaCentavos : number
 }
 
 // função para busca de livro - entrega uma lista de livros
