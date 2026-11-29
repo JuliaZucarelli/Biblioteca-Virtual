@@ -1,3 +1,3 @@
-import "./script"
-import "./catalogo"
-import "./emprestimos"
+import "./script";
+import "./catalogo";
+import "./historico";
