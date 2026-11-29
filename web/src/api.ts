@@ -415,7 +415,7 @@ export async function adicionarExemplar(livroId : string) : Promise<ExemplarResu
     const enderecoApi = import.meta.env.VITE_API_URL ?? ""
 
     const resposta = await fetch(
-        `${enderecoApi}/api/livros${
+        `${enderecoApi}/api/livros/${
             encodeURIComponent(livroId)
         }/exemplares`,
         {
