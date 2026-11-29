@@ -404,3 +404,45 @@ export async function cadastrarLivro(dados : DadosCadastroLivro) : Promise<Livro
     const livro : LivroResumo = await resposta.json()
     return livro
 }
+
+export async function adicionarExemplar(livroId : string) : Promise<ExemplarResumo> {
+    const sessao = obterSessao()
+
+    if(!sessao) {
+        throw new Error("Somente administradores podem adicionar exemplares.")
+    }
+
+    const enderecoApi = import.meta.env.VITE_API_URL ?? ""
+
+    const resposta = await fetch(
+        `${enderecoApi}/api/livros${
+            encodeURIComponent(livroId)
+        }/exemplares`,
+        {
+            method : "POST",
+            headers : {
+                "Content-Type" : "application/json",
+                "Authorization" : `Bearer ${sessao.token}`
+            },
+            body : JSON.stringify({})
+        }
+    )
+
+    if(!resposta.ok) {
+        if(resposta.status === 401) {
+            encerrarSessao()
+            throw new Error("Sua sessão não é válida. Entre novamente.")
+        }
+
+        const dadosErro = await resposta.json().catch(() => null)
+
+        throw new Error(
+            typeof dadosErro?.erro === "string"
+                ? dadosErro.erro
+                : "Não foi possível adicionar o exemplar."
+        )
+    }
+
+    const exemplar: ExemplarResumo = await resposta.json()
+    return exemplar
+}

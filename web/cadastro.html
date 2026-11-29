@@ -265,11 +265,35 @@
                 </div>
               </div>
             </form>
+
+            <section aria-labelledby="tituloAdicionarExemplar">
+              <h3 id="tituloAdicionarExemplar">Adicionar exemplar</h3>
+
+              <form id="exemplarForm">
+                <div class="cadastro-field">
+                  <label for="exemplarLivro">Livro</label>
+
+                  <select id="exemplarLivro" required disabled>
+                    <option value="">Carregando livros...</option>
+                  </select>
+                </div>
+
+                <p id="exemplarMensagem" role="status" aria-live="polite"></p>
+
+                <button
+                  class="cadastro-btn cadastro-btn--primary"
+                  id="adicionarExemplarBotao"
+                  type="submit"
+                  disabled
+                >
+                  Adicionar um exemplar
+                </button>
+              </form>
+            </section>
           </section>
         </main>
       </div>
     </div>
-      <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
-
