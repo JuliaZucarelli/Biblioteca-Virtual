@@ -60,6 +60,17 @@ export interface EmprestimoResumo {
     atrasado : boolean
 }
 
+// descreve os campos de cadastro de livro
+export interface DadosCadastroLivro {
+    titulo : string
+    autor : string
+    isbn : string
+    ano : number
+    genero : string
+    sinopse : string
+    capa : string
+}
+
 // função para busca de livro - entrega uma lista de livros
 export async function listarLivros(): Promise<LivroResumo[]> {
     // faz uma requisição GET
@@ -351,4 +362,45 @@ export async function devolverEmprestimo(emprestimoId : string) : Promise<Respos
 
     const devolucao : RespostaDevolucao = await resposta.json()
     return devolucao
+}
+
+export async function cadastrarLivro(dados : DadosCadastroLivro) : Promise<LivroResumo> {
+    const sessao = obterSessao()
+    
+    if(!sessao) {
+        throw new Error("Entre na sua conta para cadastrar livros.")
+    }
+
+    if(sessao.usuario.papel !== "ADMIN") {
+        throw new Error("Somente administradores podem cadastrar livros.")
+    }
+
+    const enderecoApi = import.meta.env.VITE_API_URL ?? ""
+
+    const resposta = await fetch(`${enderecoApi}/api/livros`, {
+        method : "POST",
+        headers : {
+            "Content-Type" : "application/json",
+            "Authorization" : `Bearer ${sessao.token}`
+        },
+        body : JSON.stringify(dados)
+    })
+
+    if(!resposta.ok) {
+        if(resposta.status === 401) {
+            encerrarSessao()
+            throw new Error("Sua sessão não é válida. Entre novamente.")
+        }
+
+        const dadosErro = await resposta.json().catch(() => null)
+
+        throw new Error(
+            typeof dadosErro?.erro === "string"
+                ? dadosErro.erro
+                : "Não foi possível cadastrar o livro."
+        )
+    }
+
+    const livro : LivroResumo = await resposta.json()
+    return livro
 }
