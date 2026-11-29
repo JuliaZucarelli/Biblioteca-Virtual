@@ -564,24 +564,26 @@
   color: var(--color-text-muted);
 }
 
+.emprestimos-card__return {
+  grid-column: 4;
+  grid-row: 3;
+  justify-self: end;
+  align-self: center;
 
-
-
-/* ===== Histórico de empréstimos ===== */
-.lista-status {
-  min-height: 1.5em;
-  margin: var(--space-3, 12px) 0;
-  color: var(--color-text-secondary);
-}
-.lista-status--erro {
-  color: var(--color-danger-text);
-}
-.lista-status a {
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  background: transparent;
   color: inherit;
-  font-weight: 600;
-  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
 }
-.lista-vazia {
-  grid-column: 1 / -1;
-  color: var(--color-text-secondary);
+
+.emprestimos-card__return:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.hero__info[hidden] {
+  display: none;
 }
