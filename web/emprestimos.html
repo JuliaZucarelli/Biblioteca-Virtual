@@ -147,19 +147,18 @@
         <main class="content">
           <!-- HERO -->
           <h2>Meus empréstimos</h2>
-          <p class="hero__info">
+          <p class="hero__info" id="avisoAtraso" hidden>
             <svg class="hero__icon" aria-hidden="true">
               <use href="./img/icons/icon-atraso.svg"></use>
             </svg>
             você tem livros atrasados
           </p>
-          <p class="hero__mensagem">
+          <p class="hero__mensagem" id="mensagemAtraso">
             multas acumulam R$ 0,50 por dia. Regularize para continuar
             emprestando.
           </p>
 
-          <section aria-labelledby="tituloListaEmprestimos">
-            <h3 id="tituloListaEmprestimos">Empréstimos da sua conta</h3>
+          <section aria-label="Lista de empréstimos">
             <p id="emprestimosStatus" role="status" aria-live="polite"></p>
 
             <div class="emprestimos-grid" id="emprestimosLista"></div>

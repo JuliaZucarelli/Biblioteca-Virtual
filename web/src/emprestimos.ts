@@ -1,7 +1,7 @@
 import { porId } from "./dom";
 import { listarMeusEmprestimos, listarLivros, renovarEmprestimo, devolverEmprestimo } from "./api";
 import type { EmprestimoResumo, LivroResumo } from "./api";
-import { stat } from "node:fs";
+
 
 function criarCardEmprestimo(emprestimo : EmprestimoResumo, livro : LivroResumo | undefined) : HTMLElement {
     // representa o card
@@ -152,7 +152,11 @@ function criarCardEmprestimo(emprestimo : EmprestimoResumo, livro : LivroResumo 
                 card.remove()
 
                 if(status) {
-                    status.textContent = `Devolução de ${resultado.emprestimo.livroTitulo} realizada com sucesso.`
+                    const lista = porId("emprestimosLista")
+
+                    status.textContent = lista && lista.children.length === 0
+                        ? "Você não tem empréstimos ativos."
+                        : `Devolução de ${resultado.emprestimo.livroTitulo} realizada com sucesso.`
                 }
             } catch(erro : unknown) {
                 if(status) {
@@ -191,6 +195,14 @@ async function iniciarEmprestimos() : Promise<void> {
         const todosEmprestimos = await listarMeusEmprestimos()
         //cria uma lista apenas com os empréstimos ativos, logo os encerrados não aparecem ao recarregar
         const emprestimos = todosEmprestimos.filter(emprestimo => emprestimo.ativo)
+
+        const temAtraso = emprestimos.some(emprestimo => emprestimo.atrasado)
+        const avisoAtraso = porId("avisoAtraso")
+
+        if(avisoAtraso) {
+            avisoAtraso.hidden = !temAtraso
+        }
+
         const livros = await listarLivros()
 
         // limpa a lista antes de preenchê-la
@@ -206,7 +218,7 @@ async function iniciarEmprestimos() : Promise<void> {
 
         // mostra a mensagem de lista vazia quando a API retorna []
         if(emprestimos.length === 0) {
-            status.textContent = "Você ainda não possui empréstimos ativos."
+            status.textContent = "Você não tem empréstimos ativos."
             return
         }
 

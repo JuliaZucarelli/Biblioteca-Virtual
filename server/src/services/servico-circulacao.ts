@@ -187,7 +187,7 @@ export class ServicoCirculacao {
             }
 
             // o novo prazo conta a partir da data da renovação (RN24)
-            emprestimo.registrarRenovacao(adicionarDias(agora, this.regras.prazoDias))
+            emprestimo.registrarRenovacao(adicionarDias(emprestimo.dataVencimento, this.regras.prazoDias))
             await this.repositorio.atualizarEmprestimo(emprestimo)
             return this.resumirEmprestimo(emprestimo, agora)
         })

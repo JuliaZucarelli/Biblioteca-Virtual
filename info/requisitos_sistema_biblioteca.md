@@ -80,7 +80,7 @@ A API deve verificar a identidade e o papel em cada operação protegida. A nave
 ### 4.5 Renovação e multa
 
 - RN23. Cada empréstimo admite até 2 renovações, desde que esteja ativo, sem atraso e sem reserva ativa para o livro.
-- RN24. O novo vencimento é a data da renovação acrescida de 14 dias de calendário.
+- RN24. Cada renovação acrescenta 14 dias de calendário ao vencimento atual, preservando os dias restantes do empréstimo.
 - RN25. O atraso corresponde aos dias de calendário após o vencimento, desconsiderando o horário. Na data de vencimento, a multa é zero.
 - RN26. A multa é de R$ 0,50 por dia de atraso, calculada em centavos e exibida em reais. Cinco dias de atraso correspondem a R$ 2,50.
 - RN27. Para empréstimo ativo, o valor considera a data de referência. Após devolução, considera a data registrada e permanece fixo. O sistema apresenta o valor devido para consulta.

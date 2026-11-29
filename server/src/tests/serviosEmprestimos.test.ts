@@ -224,12 +224,12 @@ describe("ServicoEmprestimos", () => {
     })
 
     describe("renovar", () => {
-        it("estende o prazo em 14 dias a partir da data da renovação", () => {
+        it("acrescenta 14 dias ao vencimento atual, preservando os dias restantes", () => {
             const { servico, relogio } = montar()
             const e = servico.emprestar("U1", "E1")
             relogio.agora = dia(10)
             servico.renovar(e.id)
-            expect(e.dataVencimento).toEqual(dia(24))
+            expect(e.dataVencimento).toEqual(dia(28))
             expect(e.renovacoes).toBe(1)
         })
 

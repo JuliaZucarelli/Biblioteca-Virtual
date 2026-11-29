@@ -32,7 +32,7 @@ describe("RepositorioEmprestimosSQLite", () => {
         const [lido] = await depois.listarEmprestimos("U1", "ativos")
         expect(lido!.id).toBe(e.id)
         expect(lido!.renovacoes).toBe(1)
-        expect(lido!.dataVencimento).toBe(dia(19).toISOString())
+        expect(lido!.dataVencimento).toBe(dia(28).toISOString())
         expect(statusNoBanco(banco, "E1")).toBe(StatusExemplar.EMPRESTADO)
     })
 

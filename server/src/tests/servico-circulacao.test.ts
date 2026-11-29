@@ -159,12 +159,12 @@ describe("ServicoCirculacao", () => {
     })
 
     describe("renovar", () => {
-        it("estende o prazo em 14 dias a partir da data da renovação", async () => {
+        it("acrescenta 14 dias ao vencimento atual, preservando os dias restantes", async () => {
             const { servico, relogio } = montar()
             const e = await servico.emprestar("U1", "E3")
             relogio.agora = dia(10)
             const renovado = await servico.renovar("U1", e.id)
-            expect(renovado.dataVencimento).toBe(dia(24).toISOString())
+            expect(renovado.dataVencimento).toBe(dia(28).toISOString())
             expect(renovado.renovacoes).toBe(1)
         })
 

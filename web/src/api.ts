@@ -57,6 +57,7 @@ export interface EmprestimoResumo {
     dataVencimento : string 
     ativo : boolean
     dataEmprestimo : string
+    atrasado : boolean
 }
 
 // função para busca de livro - entrega uma lista de livros

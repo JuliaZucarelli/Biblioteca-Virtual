@@ -584,4 +584,6 @@
   cursor: wait;
 }
 
-
+.hero__info[hidden] {
+  display: none;
+}
