@@ -12,10 +12,11 @@ export interface DadosLivro {
     genero: string
     sinopse: string
     capa: string
+    editora : string
 }
 
-const CAMPOS_LIVRO = ["titulo", "autor", "isbn", "ano", "genero", "sinopse", "capa"]
-const LIMITES: Record<string, number> = { titulo: 200, autor: 200, genero: 100, sinopse: 5000, capa: 300, codigo: 50 }
+const CAMPOS_LIVRO = ["titulo", "autor", "isbn", "ano", "genero", "sinopse", "capa", "editora"]
+const LIMITES: Record<string, number> = { titulo: 200, autor: 200, genero: 100, sinopse: 5000, capa: 300, codigo: 50, editora: 200 }
 
 type Corpo = Record<string, unknown>
 
@@ -94,6 +95,7 @@ export function lerLivroCompleto(corpo: unknown): DadosLivro {
         genero: exigir(lerTexto(c, "genero", true), "genero"),
         sinopse: lerTexto(c, "sinopse", false) ?? "",
         capa: lerTexto(c, "capa", false) ?? "",
+        editora: lerTexto(c, "editora", false) ?? "",
     }
 }
 
@@ -113,6 +115,8 @@ export function lerLivroParcial(corpo: unknown): Partial<DadosLivro> {
     const genero = lerTexto(c, "genero", true)
     const sinopse = lerTexto(c, "sinopse", false)
     const capa = lerTexto(c, "capa", false)
+    const editora = lerTexto(c, "editora", false)
+
     if (titulo !== undefined) dados.titulo = titulo
     if (autor !== undefined) dados.autor = autor
     if (isbn !== undefined) dados.isbn = isbn
@@ -120,6 +124,8 @@ export function lerLivroParcial(corpo: unknown): Partial<DadosLivro> {
     if (genero !== undefined) dados.genero = genero
     if (sinopse !== undefined) dados.sinopse = sinopse
     if (capa !== undefined) dados.capa = capa
+    if (editora !== undefined) dados.editora = editora
+
     return dados
 }
 

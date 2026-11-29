@@ -22,6 +22,7 @@ export interface LivroResumo {
     capa: string
     total: number       // exemplares cadastrados
     disponiveis: number // exemplares que podem ser emprestados agora
+    editora: string
 }
 
 export interface ExemplarResumo {
@@ -103,6 +104,7 @@ export class ServicoAcervo {
             genero: atual.genero,
             sinopse: atual.sinopse,
             capa: atual.capa,
+            editora: atual.editora,
             ...alteracoes,
         }
         if (alteracoes.isbn !== undefined) {
@@ -197,7 +199,7 @@ export class ServicoAcervo {
     // o construtor de Livro valida os dados; se reclamar, vira 400
     private montarLivro(id: string, d: DadosLivro): Livro {
         try {
-            return new Livro(id, d.titulo, d.autor, d.isbn, d.ano, d.genero, d.sinopse, d.capa)
+            return new Livro(id, d.titulo, d.autor, d.isbn, d.ano, d.genero, d.sinopse, d.capa, d.editora)
         } catch (erro) {
             throw new ErroValidacao(erro instanceof Error ? erro.message : "Dados do livro inválidos.")
         }
@@ -214,6 +216,7 @@ export class ServicoAcervo {
             genero: livro.genero,
             sinopse: livro.sinopse,
             capa: livro.capa,
+            editora: livro.editora,
             total: exemplares.length,
             disponiveis: exemplares.filter(e => e.disponivel).length,
         }

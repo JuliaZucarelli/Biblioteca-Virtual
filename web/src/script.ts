@@ -255,6 +255,61 @@ function iniciarModalLivro(): void {
   });
 }
 
+function atualizarAreaAdministrativa() : void {
+  const sessao = obterSessao()
+  const ehAdmin = sessao?.usuario.papel === "ADMIN"
+
+  document.querySelectorAll<HTMLElement>(
+      ".sidebar__admin"
+  ).forEach(area => {
+      area.hidden = !ehAdmin
+  })
+}
+
+function atualizarPerfil(): void {
+    const sessao = obterSessao()
+
+    document.querySelectorAll<HTMLElement>(
+        ".sidebar__profile"
+    ).forEach(perfil => {
+        perfil.hidden = !sessao
+
+        if (!sessao) return
+
+        const nome = perfil.querySelector<HTMLElement>(
+            ".sidebar__profile-name"
+        )
+
+        const papel = perfil.querySelector<HTMLElement>(
+            ".sidebar__profile-role"
+        )
+
+        const avatar = perfil.querySelector<HTMLElement>(
+            ".avatar--profile"
+        )
+
+        if (nome) {
+            nome.textContent = sessao.usuario.nome
+        }
+
+        if (papel) {
+            papel.textContent = sessao.usuario.papel === "ADMIN"
+                ? "administrador"
+                : "membro"
+        }
+
+        if (avatar) {
+            avatar.textContent = sessao.usuario.nome
+                .trim()
+                .split(/\s+/)
+                .map(parte => parte.charAt(0))
+                .slice(0, 2)
+                .join("")
+                .toLocaleUpperCase("pt-BR")
+        }
+    })
+}
+
 /* ========== MODAL DE LOGIN ========== */
 
 function iniciarLogin(): void {
@@ -309,6 +364,9 @@ function iniciarLogin(): void {
 
   sairBtn?.addEventListener("click", () => {
     encerrarSessao()
+    atualizarAreaAdministrativa()
+    atualizarPerfil()
+    
     sairBtn.hidden = true
     form.reset()
     errorEl.textContent = "Você saiu da conta."
@@ -443,6 +501,9 @@ function iniciarLogin(): void {
         JSON.stringify(sessao) // transforma o objeto com token e dados públicos do usuário em texto
       )
 
+      atualizarAreaAdministrativa()
+      atualizarPerfil()
+
       // mostrar o botão após um login bem sucedido 
       if(sairBtn) {
         sairBtn.hidden = false
@@ -461,3 +522,5 @@ function iniciarLogin(): void {
 }
 iniciarModalLivro()
 iniciarLogin()
+atualizarAreaAdministrativa()
+atualizarPerfil()

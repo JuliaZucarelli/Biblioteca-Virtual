@@ -13,6 +13,7 @@ interface LinhaLivro {
     genero: string
     sinopse: string
     capa: string
+    editora : string
 }
 
 interface LinhaExemplar {
@@ -29,7 +30,7 @@ export class RepositorioSQLite implements RepositorioAcervo {
 
     // reconstrói os objetos de domínio a partir das linhas (a validação do construtor continua valendo)
     private static paraLivro(l: LinhaLivro): Livro {
-        return new Livro(l.id, l.titulo, l.autor, l.isbn, l.ano, l.genero, l.sinopse, l.capa)
+        return new Livro(l.id, l.titulo, l.autor, l.isbn, l.ano, l.genero, l.sinopse, l.capa, l.editora)
     }
 
     private static paraExemplar(e: LinhaExemplar): Exemplar {
@@ -38,14 +39,14 @@ export class RepositorioSQLite implements RepositorioAcervo {
 
     async listarLivros(): Promise<Livro[]> {
         const linhas = this.banco
-            .prepare("SELECT id, isbn, titulo, autor, ano, genero, sinopse, capa FROM livros ORDER BY id")
+            .prepare("SELECT id, isbn, titulo, autor, ano, genero, sinopse, capa, editora FROM livros ORDER BY id")
             .all() as LinhaLivro[]
         return linhas.map(RepositorioSQLite.paraLivro)
     }
 
     async obterLivro(id: string): Promise<Livro | undefined> {
         const linha = this.banco
-            .prepare("SELECT id, isbn, titulo, autor, ano, genero, sinopse, capa FROM livros WHERE id = ?")
+            .prepare("SELECT id, isbn, titulo, autor, ano, genero, sinopse, capa, editora FROM livros WHERE id = ?")
             .get(id) as LinhaLivro | undefined
         return linha ? RepositorioSQLite.paraLivro(linha) : undefined
     }
@@ -66,15 +67,16 @@ export class RepositorioSQLite implements RepositorioAcervo {
 
     async salvarLivro(livro: Livro): Promise<void> {
         this.banco
-            .prepare("INSERT INTO livros (id, isbn, titulo, autor, ano, genero, sinopse, capa) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-            .run(livro.id, livro.isbn, livro.titulo, livro.autor, livro.ano, livro.genero, livro.sinopse, livro.capa)
+            .prepare("INSERT INTO livros (id, isbn, titulo, autor, ano, genero, sinopse, capa, editora) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+            .run(livro.id, livro.isbn, livro.titulo, livro.autor, livro.ano, livro.genero, livro.sinopse, livro.capa, livro.editora)
     }
 
     async atualizarLivro(livro: Livro): Promise<void> {
         const resultado = this.banco
-            .prepare("UPDATE livros SET isbn = ?, titulo = ?, autor = ?, ano = ?, genero = ?, sinopse = ?, capa = ? WHERE id = ?")
-            .run(livro.isbn, livro.titulo, livro.autor, livro.ano, livro.genero, livro.sinopse, livro.capa, livro.id)
-        if (resultado.changes === 0) {
+            .prepare("UPDATE livros SET isbn = ?, titulo = ?, autor = ?, ano = ?, genero = ?, sinopse = ?, capa = ?, editora = ? WHERE id = ?")
+            .run(livro.isbn, livro.titulo, livro.autor, livro.ano, livro.genero, livro.sinopse, livro.capa, livro.editora, livro.id)
+        
+            if (resultado.changes === 0) {
             throw new Error(`Livro ${livro.id} não encontrado.`)
         }
     }
