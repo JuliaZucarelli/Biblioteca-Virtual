@@ -12,7 +12,7 @@ A interface em TypeScript e Vite consulta a API REST em Express. A API utiliza s
 Navegador -> cliente HTTP -> rota -> controller -> serviço -> repositório -> SQLite
 ```
 
-O catálogo e o cadastro de usuários pelo overlay foram publicados e validados online. Até 29/11, login/sessão/saída, empréstimo pelo catálogo, lista de ativos, renovação e devolução foram conferidos localmente. Administradores podem cadastrar livros com capa por caminho e editora e incluir exemplares. O menu administrativo acompanha o papel da sessão; o perfil mostra a conta conectada no rodapé da barra lateral. A publicação dessas últimas alterações permanece sem confirmação. As seções anteriores preservam o histórico; a seção 15 registra o estado e as pendências atuais.
+O catálogo e o cadastro de usuários pelo overlay foram publicados e validados online. Até 29/11, login/sessão/saída, circulação e cadastro administrativo com capa, editora e exemplares foram conferidos localmente. Menu e perfil acompanham a sessão. O histórico foi integrado à main pela PR #6 e conferido pela usuária. A seção 16 atualiza esse estado e registra os destaques por acessos planejados para 30/11. A publicação e validação online de todas as últimas alterações continuam sem confirmação.
 
 ## 2. Base anterior - domínio, banco e API do acervo
 
@@ -778,7 +778,7 @@ Regras CSS específicas fazem hidden prevalecer sobre display:flex nos blocos de
 - Foram confirmados testes manuais de empréstimo, disponibilidade automática, lista, renovação inicial, devolução, prévia/capa salva, exemplar e menu/perfil. Não presumir teste de todas as combinações a partir da confirmação geral.
 - Esta solicitação alterou somente cronograma e resumo; nenhum teste foi executado novamente nesta atualização documental.
 
-### Próximas ações até 01/12
+### Próximas ações até 01/12 — previsão anterior, atualizada pela seção 16
 
 1. Congelar novas funcionalidades. Histórico separado, reservas na UI e upload de capa ficam para depois.
 2. Repetir fluxo de cadastro com capa/editora, exemplar, empréstimo, renovação pela regra nova e devolução com contas de membro/admin.
@@ -787,3 +787,41 @@ Regras CSS específicas fazem hidden prevalecer sobre display:flex nos blocos de
 5. Revisar README/instruções, dados de demonstração e roteiro com classes, métodos, encapsulamento, herança, interfaces e um teste de regra de negócio.
 6. Fazer três ensaios registrados e preparar cópia/vídeo ou capturas. Não considerar ensaios concluídos sem confirmação.
 7. Confirmar JWT_SECRET no Render antes de publicar a versão nova; manter a demonstração local como principal e registrar a limitação de persistência do serviço gratuito.
+
+## 16. Histórico integrado à main e planejamento de destaques — 29/11
+
+### Integração do trabalho do colaborador
+
+A PR #5, Adiciona historico de emprestimos, trouxe historico.ts, formato.ts, área dinâmica em historico.html, tipos complementares em api.ts e estilos de status. A integração foi realizada primeiro em codex/integrar-historico para preservar o cadastro e os ajustes recentes.
+
+Os conflitos em main.ts e components.css foram resolvidos mantendo os dois lados necessários: imports de cadastro-livro e historico, regras de hidden para admin/perfil e estilos do histórico. O commit 63ce2c0 registrou a integração; a PR #6 levou o resultado à main. O histórico local contém eb4ff5f, Merge pull request #6. Não é necessário incorporar a PR #5 novamente. A usuária confirmou o teste funcional após a integração.
+
+### Como o histórico funciona
+
+historico.ts inicializa apenas se listaHistorico e statusHistorico existirem. Sem sessão, orienta a entrar pela página inicial. Com sessão, Promise.all consulta empréstimos da conta e catálogo em paralelo. Um Map associa livroId ao livro para recuperar capa e autor sem repetir a consulta para cada card.
+
+A implementação original mostrava todos os empréstimos. Ela foi ajustada ao comportamento solicitado: somente encerrados com data de devolução, ordenados pela devolução mais recente. Ativos continuam na página Empréstimos. O histórico não transfere nem apaga registros; são duas apresentações dos dados mantidos no banco, selecionados pela identidade validada na API.
+
+formato.ts centraliza data brasileira e valor monetário a partir de centavos. Os cards exibem título, autor, capa, retirada, devolução e, quando houver, quantidade de renovações e multa. Os campos dataDevolucao, renovacoes, diasDeAtraso e multaCentavos foram acrescentados à interface EmprestimoResumo do frontend; já eram retornados pela API.
+
+### Ajuste visual dos cards
+
+A quantidade de renovações originalmente reutilizava a classe da retirada, ocupando a mesma célula da grade. Foi criada uma classe específica e depois um contêiner historico-card__informacoes que reúne as datas, renovações e multa em flex com quebra de linha.
+
+A classe historico-card separa o ajuste visual do histórico dos cards de empréstimos ativos. Após a solicitação da usuária, sua largura foi definida como fit-content, com max-width:100%, em vez de preencher toda a página. As informações ficam na mesma linha quando há espaço e quebram em telas menores. A usuária confirmou o resultado.
+
+Typecheck e build do frontend foram executados com sucesso durante essa integração. O último ajuste de largura foi apenas CSS e não teve nova execução separada. A usuária confirmou o teste após o merge; não foi fornecido um novo total de testes do backend nessa confirmação. Os 372 testes aprovados anteriormente continuam como último total explicitamente registrado. Esta atualização documental não executou verificações novamente.
+
+### Destaques por livros mais acessados — pedido para amanhã, 30/11
+
+A usuária solicitou substituir os livros estáticos de Em destaque pelos mais acessados. A função ainda não foi implementada. O cronograma reserva até 3 h das 5 h de segunda-feira para estudo, implementação e testes, com reavaliação após leitura do código, preservando validação e ensaio.
+
+O recorte proposto considera acesso como uma abertura intencional do detalhe/modal do livro. Essa interpretação deve ser confirmada no início do trabalho. Carregar o catálogo não deve incrementar todos os títulos. O contador deve ficar no backend/SQLite se o objetivo é refletir o uso de todos os visitantes; um contador em localStorage ou sessionStorage representaria apenas aquele navegador.
+
+Planejar uma operação explícita para registrar o acesso e uma consulta do ranking, mantendo consultas GET sem efeito de escrita automático. Ordenar pela quantidade de acessos e desempatar de maneira estável. Reutilizar os cards e a quantidade de posições da seção atual, sem painel de métricas ou identificação individual de leitores. Se não houver acessos, apresentar uma seleção inicial com identificação adequada, sem inventar popularidade.
+
+A contagem começa a partir da implementação; visitas anteriores não podem ser reconstruídas sem registros existentes. Uma falha de contagem não deve impedir a abertura do livro ou seu empréstimo. A classificação também depende do ambiente: bancos local e Render são separados, e a persistência do Render gratuito tem as limitações já registradas.
+
+### Pendências de preparação mantidas
+
+Histórico deixou de ser melhoria futura e passa a integrar o roteiro confirmado. Além dos destaques solicitados, não ampliar funcionalidades antes de 02/12. Em 30/11 e 01/12, concluir verificações finais após a integração, instruções de execução, fluxo com duas contas e reinício e três ensaios registrados. Nenhum ensaio foi marcado como feito a partir apenas de teste funcional. A demonstração local permanece a principal; publicação online continua uma etapa separada.

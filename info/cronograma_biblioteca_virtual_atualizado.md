@@ -1,4 +1,4 @@
-# Cronograma - Biblioteca Virtual (v15 — preparação da apresentação)
+# Cronograma - Biblioteca Virtual (v16 — histórico integrado e destaques planejados)
 
 **Atualizado em 29/11/2026. Apresentação em 02/12/2026.**
 
@@ -6,7 +6,7 @@
 
 **Capacidade de referência:** 5 h de segunda a sexta e 6 h aos sábados e domingos, incluindo estudo, implementação manual e testes. Em 29/11, parte do domingo já foi utilizada no desenvolvimento; não contabilizar novamente as 6 h como saldo disponível. De 30/11 a 01/12 há 10 h previstas. As horas de 02/12 são destinadas à apresentação.
 
-**Situação em 29/11:** empréstimo pelo catálogo com atualização automática da disponibilidade, lista de ativos, renovação e devolução pela interface confirmados. Renovação passou a acrescentar 14 dias ao vencimento atual. Cadastro administrativo de livros com capa por caminho público, prévia e inclusão de exemplares funcionando. Editora acrescentada à entidade, esquema/migração, repositório, validação, serviço e formulário; API devolveu Principis para o livro L12. Menu administrativo condicionado a ADMIN e perfil condicionado ao login, com nome, papel e iniciais reais e posição no rodapé. O histórico separado continua adiado. A publicação das últimas alterações e a validação final após os últimos ajustes visuais não foram confirmadas.
+**Situação em 29/11:** circulação, cadastro administrativo, capa, editora e interface por papel concluídos localmente. O histórico do colaborador foi incorporado pela PR #6 à main e a usuária confirmou o teste funcional. Mostra somente devolvidos da conta conectada, com capa, datas e renovações na mesma linha quando há espaço. Amanhã, 30/11, foi solicitada a seção de destaques com os livros mais acessados. Essa função ainda não está implementada. A validação online das últimas alterações não foi confirmada.
 
 **Verificações até 29/11:** após alterar a renovação, os 86 testes direcionados passaram. Na inclusão de editora, o teste de cadastro e consulta passou com memória e SQLite. A execução completa anexada teve 372 testes, com 4 falhas apenas nas respostas esperadas sem editora; após o ajuste, a usuária confirmou todos aprovados, total de referência 372 em 22 arquivos. Foram confirmados testes manuais de empréstimo, disponibilidade, renovação, devolução, capa, exemplar e visibilidade por sessão. Repetir typechecks, suíte e build antes da entrega; essas verificações finais após todos os ajustes ainda não foram registradas. Esta atualização documental não executou os testes novamente.
 
@@ -16,7 +16,7 @@
 
 **Critério informado pelo professor em 24/11:** sistema minimamente complexo, com regras de negócio que justifiquem testes automatizados; apresentação com demonstração e tour do código com ênfase em POO, classes, métodos e interfaces. Backend com POO e frontend interativo são o formato ideal indicado. O enunciado fornecido não exige reservas, renovação, multa, Strategy/Specification ou administração por tela. Para atender à complexidade pedida, esta entrega mantém empréstimo e devolução com regras, testes e interação pela UI.
 
-**Recorte desta versão, ampliado por solicitação da usuária:** cadastro/login -> catálogo -> empréstimo -> lista de ativos -> renovação -> devolução. Administrador cadastra livro com capa e editora e adiciona exemplares. Reutilizar páginas e CSS existentes. Manter limite de 3 empréstimos ativos, prazo inicial de 14 dias, até 2 renovações de mais 14 dias sobre o vencimento atual, disponibilidade, titularidade e bloqueio de devolução repetida. Não iniciar novas funcionalidades antes da apresentação.
+**Recorte desta versão, ampliado por solicitação da usuária:** cadastro/login -> catálogo -> empréstimo -> lista de ativos -> renovação -> devolução -> histórico. Administrador cadastra livro com capa e editora e adiciona exemplares. Manter regras e páginas existentes. A única nova função programada é o destaque por acessos, solicitado em 29/11; limitar sua execução ao bloco de 30/11 e preservar validação e ensaios.
 
 - [X] Catálogo vindo da API, com capa, disponibilidade e busca simples por título, autor ou ISBN.
 - [X] Modelar Usuario, AdminUser e RegularUser, normalizar e-mail e definir papel conforme a regra do projeto.
@@ -42,12 +42,14 @@
 - [X] Salvar caminho público da capa, exibir prévia e conferir capa no catálogo. Não há upload de arquivos pelo navegador.
 - [X] Integrar editora ao cadastro, à persistência e à resposta da API; confirmar teste com os dois repositórios e valor no JSON real.
 - [X] Mostrar menu administrativo somente para ADMIN; perfil somente após login, com dados da conta e posição inferior na barra lateral.
+- [X] Integrar histórico do colaborador, resolver conflitos em main.ts/components.css preservando cadastro e visibilidade, filtrar devolvidos e conferir a interface. PR #6 incorporada à main; teste funcional confirmado pela usuária.
+- [ ] Substituir os destaques estáticos da home por livros mais acessados, conforme o bloco de 30/11. Implementação e testes ainda pendentes.
 - [X] Base de TypeScript, POO, API REST, banco relacional e testes de acervo e cadastro.
 - [ ] Testar o fluxo autenticado completo e concluir documentação de execução e preparação da explicação.
 - [X] Estados de carregamento, vazio e erro no catálogo.
 - [ ] Conferir formulários, mensagens e navegação das telas usadas na demonstração. O fechamento dos overlays por Escape já foi conferido; a ampliação da navegação dos cards pelo teclado permanece adiada.
 
-**Fora do trabalho de interface para 02/12:** reservas/fila, cálculo detalhado e pagamento de multas nas telas, edição/exclusão administrativa pela UI, edição de conta, histórico separado, notificações, recuperação de senha, filtros avançados, upload de capas e novos padrões Strategy/Specification. Renovação e cadastro administrativo foram reincluídos pela usuária e concluídos, portanto não são mais pendências adiadas. O aviso de atraso é condicional; o texto informativo sobre multas permanece visível por escolha da usuária. Preservar o backend de reservas sem criar suas telas.
+**Fora do trabalho de interface para 02/12:** reservas/fila, cálculo detalhado e pagamento de multas nas telas, edição/exclusão administrativa pela UI, edição de conta, notificações, recuperação de senha, filtros avançados, upload de capas e novos padrões Strategy/Specification. Renovação, cadastro administrativo e histórico foram reincluídos e concluídos. O aviso de atraso é condicional; o texto sobre multas permanece visível. Destaques por acessos são uma ampliação solicitada agora, ainda pendente.
 
 **Recorte e avaliação:** os requisitos e a justificativa de POO continuam descrevendo o projeto completo. Este cronograma registra a versão demonstrável com base no enunciado fornecido, sem afirmar que houve aprovação específica de cada corte pelo professor. Herança entre usuários, encapsulamento das entidades, interfaces de repositório e regras de empréstimo permitem explicar POO com código real. Demonstrar ao menos um teste que rejeita uma operação inválida, além do caminho de sucesso.
 
@@ -166,8 +168,19 @@ As caixas por dia abaixo preservam as metas históricas, não representam o esta
 
 - [X] **Dom 29/11 — desenvolvimento confirmado, dentro da referência de 6 h do dia; duração real não registrada** - Concluir cadastro administrativo, exemplar, capa por caminho, prévia e editora. Ajustar menu e perfil conforme sessão/papel e posição no rodapé. Atualizar documentação. O saldo do domingo não é conhecido.
 - [ ] **Dom 29/11 — somente se houver tempo dentro das 6 h** - Fazer primeiro ensaio de até 1 h com cadastro -> exemplar -> empréstimo -> renovação -> devolução. Anotar falhas e perguntas; não abrir novos recursos. Se não houver saldo, transferir esse ensaio para 30/11.
-- [ ] **Seg 30/11 (5 h)** - 1 h de estudo do caminho UI -> API -> serviço -> SQLite e exemplos de POO; 1h30 para fluxo completo com membro/admin e reinício da API, confirmando empréstimo, editora e disponibilidade; 1 h para primeiro ensaio ou segundo caso o primeiro tenha ocorrido no domingo; 1h30 para README, escopo e correções críticas. Se o primeiro ensaio ficou para hoje, reservar parte desse último bloco para um segundo ensaio curto e cronometrado.
-- [ ] **Ter 01/12 (5 h)** - 1 h para suíte completa, typecheck de server e web e build; 1 h para terceiro ensaio; 1 h para revisar regras, interfaces e testes; 1 h para vídeo/capturas, banco e cópia dos materiais; 1 h de margem para falhas críticas. Conferir dois ensaios anteriores registrados; se necessário, usar a margem para o ensaio faltante. Publicação online somente sem comprometer esses blocos e após configurar/verificar JWT_SECRET no Render.
+- [ ] **Seg 30/11 (5 h)** - Até 3 h para estudar e implementar destaques por acessos, incluindo testes pertinentes; 1 h para conferir home, catálogo, circulação e histórico e corrigir bloqueios; 1 h para primeiro ensaio e anotações. Se o primeiro ensaio já ocorreu no domingo, usar o bloco para o segundo. Rever a estimativa ao concluir a leitura inicial; se destaques excederem 3 h, registrar pendências e priorizar correções/ensaio sem fingir que o ranking está concluído.
+- [ ] **Ter 01/12 (5 h)** - 1 h para suíte completa, typechecks e build; 1 h para estudo e README/escopo; 1 h para segundo e terceiro ensaios curtos de até 30 min cada, ou revisão equivalente se já ocorreram; 1 h para vídeo/capturas e cópia dos materiais; 1 h para correções críticas e conferência de persistência após reiniciar. Publicação online somente sem comprometer esses blocos e após conferir JWT_SECRET no Render. Nenhuma nova funcionalidade neste dia.
+
+### Destaques por acessos — recorte proposto para 30/11
+
+- [ ] Definir acesso como abertura intencional do detalhe/modal de um livro, e confirmar essa interpretação no início da implementação. Não contar a simples renderização dos cards nem o carregamento do catálogo.
+- [ ] Registrar o contador por livro no backend com persistência SQLite, para que a classificação represente o uso de todos os visitantes daquela API. Contagem apenas no navegador não representa popularidade global.
+- [ ] Atualizar o contador por uma operação explícita de escrita; manter GET de consulta sem incremento automático. Contar uma vez por abertura, sem duplicar eventos de clique.
+- [ ] Consultar os mais acessados, ordenar por contador decrescente e desempatar por um critério estável. Reutilizar a quantidade de cards e a estética da seção Em destaque existente.
+- [ ] Tratar base sem acessos com seleção inicial claramente identificada; não apresentar dados fictícios como acessos históricos. A medição começa quando a função entrar em uso e não recupera visitas passadas.
+- [ ] A falha no registro do acesso não deve impedir abrir o modal nem emprestar. Conferir ranking, persistência, base vazia e comportamento dos cards; evitar painel de métricas e rastreamento individual neste prazo.
+
+**Limite desta previsão:** persistência, API, interface e testes podem exigir mais de 3 h no desenvolvimento guiado. O bloco é uma meta de trabalho, não garantia de conclusão. Não consumir o dia de ensaio silenciosamente; registrar o estado se for necessário reestimar. Nenhum código de destaques foi alterado nesta atualização documental.
 
 ## 02/12 - Apresentação
 
@@ -182,13 +195,14 @@ As caixas por dia abaixo preservam as metas históricas, não representam o esta
 |---|---|
 | Até 24/11 | Catálogo e cadastro online concluídos; login e JWT local testados; autorização e integração do front pendentes |
 | 25/11 | Login, sessão, saída e proteção do acervo concluídos localmente; backend de circulação incorporado; cliente de empréstimos iniciado |
-| Até 29/11 | Fluxos de circulação e cadastro administrativo conferidos; editora e controle visual por papel concluídos; congelar novas funções |
+| Até 29/11 | Circulação, cadastro administrativo e histórico integrados e conferidos; PR #6 na main |
+| 30/11 | Meta de destaques por acessos, com escopo limitado, validação e primeiro ensaio |
 | 01/12 | Três ensaios, instalação conferida e materiais prontos |
 | 02/12 | Apresentação |
 
 Em 29/11, considerar apenas o saldo real das 6 h do domingo, mais 10 h previstas para 30/11 e 01/12. Não repor horas dos dias anteriores nem presumir execução de ensaios. A implementação recebida no merge e as funcionalidades concluídas liberam o foco para validação, estudo e apresentação.
 
-Priorizar o fluxo autenticado com persistência e correção dos dados. Registrar renovação e cadastro administrativo como ampliações já concluídas; os demais itens adiados continuam fora do prazo. A publicação completa online não é condição para a demonstração local prevista no enunciado fornecido.
+Priorizar o fluxo autenticado com persistência e correção dos dados. Renovação, cadastro administrativo e histórico são ampliações concluídas; destaques são a única ampliação nova autorizada para 30/11. Os demais itens adiados continuam fora do prazo. A publicação completa online não é condição para a demonstração local prevista no enunciado fornecido.
 
 Preservar os três ensaios. Quando uma meta falhar, atualizar a previsão e o registro do escopo em vez de marcar a tarefa como concluída.
 
