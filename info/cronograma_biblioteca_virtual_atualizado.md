@@ -1,14 +1,14 @@
-# Cronograma - Biblioteca Virtual (v14 — escopo essencial)
+# Cronograma - Biblioteca Virtual (v15 — preparação da apresentação)
 
-**Atualizado em 25/11/2026, ao encerrar o trabalho do dia. Apresentação em 02/12/2026.**
+**Atualizado em 29/11/2026. Apresentação em 02/12/2026.**
 
 **Prazo de preparação:** concluir a versão apresentável e os materiais até 01/12. A data de entrega formal deve seguir o combinado com o professor.
 
-**Capacidade de referência:** 5 h de segunda a sexta e 6 h aos sábados e domingos. A janela de 24/11 a 01/12 tem 42 h nominais, incluindo o trabalho já realizado em 24/11. De 25/11 a 01/12, restam 37 h previstas. Os blocos incluem leitura, implementação manual, testes e correções. As horas de 02/12 são destinadas à apresentação.
+**Capacidade de referência:** 5 h de segunda a sexta e 6 h aos sábados e domingos, incluindo estudo, implementação manual e testes. Em 29/11, parte do domingo já foi utilizada no desenvolvimento; não contabilizar novamente as 6 h como saldo disponível. De 30/11 a 01/12 há 10 h previstas. As horas de 02/12 são destinadas à apresentação.
 
-**Situação em 25/11:** login local pelo overlay, armazenamento e recuperação de sessão na aba e saída da conta conferidos. Escrita do acervo protegida por autenticação e autorização administrativa. O merge do colaborador trouxe ServicoCirculacao, repositório SQLite e API autenticada de empréstimos, devoluções, renovações e reservas. O front possui listarExemplares e emprestarExemplar, com typecheck aprovado, mas ainda sem ligação ao botão do catálogo. Na leitura final foi identificada uma barra ausente na URL de listarExemplares; corrigir antes do primeiro teste funcional. Lista de empréstimos e devolução pela interface seguem pendentes.
+**Situação em 29/11:** empréstimo pelo catálogo com atualização automática da disponibilidade, lista de ativos, renovação e devolução pela interface confirmados. Renovação passou a acrescentar 14 dias ao vencimento atual. Cadastro administrativo de livros com capa por caminho público, prévia e inclusão de exemplares funcionando. Editora acrescentada à entidade, esquema/migração, repositório, validação, serviço e formulário; API devolveu Principis para o livro L12. Menu administrativo condicionado a ADMIN e perfil condicionado ao login, com nome, papel e iniciais reais e posição no rodapé. O histórico separado continua adiado. A publicação das últimas alterações e a validação final após os últimos ajustes visuais não foram confirmadas.
 
-**Verificações até 25/11:** após o merge, foram observados 366 testes aprovados em 22 arquivos. Depois das proteções e dos novos testes 401/403, a usuária confirmou suíte completa e typecheck sem erros, sem informar o novo total. Login, sessão e saída foram conferidos manualmente; funções de empréstimo no front tiveram typecheck aprovado, sem teste funcional do botão. Registro anterior: em 19/11, a usuária confirmou 291 testes de 14 arquivos e typecheck do back-end. Em 23 e 24/11, confirmou 12 testes novos em quatro arquivos, nas execuções direcionadas de sessões, tokens, rota HTTP e autenticação. Também confirmou login local 201 com token e senha incorreta com 401. A confirmação posterior de execução completa está registrada acima; repetir as verificações finais após integrar as telas.
+**Verificações até 29/11:** após alterar a renovação, os 86 testes direcionados passaram. Na inclusão de editora, o teste de cadastro e consulta passou com memória e SQLite. A execução completa anexada teve 372 testes, com 4 falhas apenas nas respostas esperadas sem editora; após o ajuste, a usuária confirmou todos aprovados, total de referência 372 em 22 arquivos. Foram confirmados testes manuais de empréstimo, disponibilidade, renovação, devolução, capa, exemplar e visibilidade por sessão. Repetir typechecks, suíte e build antes da entrega; essas verificações finais após todos os ajustes ainda não foram registradas. Esta atualização documental não executou os testes novamente.
 
 **Regra de acompanhamento:** [X] indica conclusão confirmada; [ ] indica pendência. Backend local, integração ao front e publicação são acompanhados separadamente. A disponibilidade do método de permissão e do middleware em testes não conclui a autorização das rotas reais.
 
@@ -16,7 +16,7 @@
 
 **Critério informado pelo professor em 24/11:** sistema minimamente complexo, com regras de negócio que justifiquem testes automatizados; apresentação com demonstração e tour do código com ênfase em POO, classes, métodos e interfaces. Backend com POO e frontend interativo são o formato ideal indicado. O enunciado fornecido não exige reservas, renovação, multa, Strategy/Specification ou administração por tela. Para atender à complexidade pedida, esta entrega mantém empréstimo e devolução com regras, testes e interação pela UI.
 
-**Recorte desta versão:** cadastro -> login -> catálogo -> emprestar exemplar disponível -> consultar meus empréstimos -> devolver. Usar uma única lista simples na página de empréstimos e reutilizar o catálogo e os overlays existentes. Sem novas páginas ou reformulação visual. Manter limite de 3 empréstimos ativos, prazo de 14 dias, bloqueio de exemplar indisponível, acesso apenas aos próprios empréstimos e impedimento de devolução repetida.
+**Recorte desta versão, ampliado por solicitação da usuária:** cadastro/login -> catálogo -> empréstimo -> lista de ativos -> renovação -> devolução. Administrador cadastra livro com capa e editora e adiciona exemplares. Reutilizar páginas e CSS existentes. Manter limite de 3 empréstimos ativos, prazo inicial de 14 dias, até 2 renovações de mais 14 dias sobre o vencimento atual, disponibilidade, titularidade e bloqueio de devolução repetida. Não iniciar novas funcionalidades antes da apresentação.
 
 - [X] Catálogo vindo da API, com capa, disponibilidade e busca simples por título, autor ou ISBN.
 - [X] Modelar Usuario, AdminUser e RegularUser, normalizar e-mail e definir papel conforme a regra do projeto.
@@ -28,22 +28,30 @@
 - [X] Implementar ErroPermissao e sua conversão em resposta HTTP 403, com typecheck aprovado em 24/11.
 - [X] Implementar e testar o middleware de autorização administrativa e aplicar as proteções às rotas reais de escrita do acervo.
 - [X] Conectar o overlay de login à API, guardar e recuperar a sessão em sessionStorage e implementar saída da conta, conferidos localmente.
-- [ ] Usar o token nas ações de empréstimo pela interface e tratar sessão inválida durante o fluxo completo.
+- [X] Usar token nas funções de empréstimo, consulta, renovação e devolução; tratar 401 removendo a sessão local. Fluxos principais conferidos; expiração durante a demonstração ainda deve ser considerada no ensaio.
 - [ ] Configurar JWT_SECRET no Render e publicar e validar online o login e as proteções.
 - [X] Backend de empréstimo e devolução com SQLite, transações, consulta do titular e proteção JWT integrado pelo merge, com testes automatizados aprovados.
 - [X] Regras de limite de 3 empréstimos, prazo de 14 dias e disponibilidade disponíveis no backend de circulação.
 - [X] Criar listarExemplares e emprestarExemplar no cliente HTTP; typecheck aprovado.
-- [ ] Corrigir URL de listarExemplares, ligar empréstimo ao catálogo e implementar consulta e devolução nas telas.
+- [X] Corrigir URL de listarExemplares, ligar empréstimo ao catálogo e implementar consulta e devolução nas telas.
+- [X] Atualizar disponibilidade do card e seu dataset após emprestar, sem recarregar a página.
+- [X] Exibir apenas empréstimos ativos; remover o card após devolver e mostrar Você não tem empréstimos ativos quando a lista esvazia.
+- [X] Recuperar capa, autor, datas e indicador de prazo com o CSS dos cards; conectar renovação e atualizar o card pela resposta da API.
+- [X] Alterar RN24 e os dois serviços para somar a renovação ao vencimento atual; ajustar os testes de datas e persistência.
+- [X] Cadastrar livros pelo formulário com token administrativo e adicionar exemplares ao título selecionado; atualizar a seleção após criar um livro.
+- [X] Salvar caminho público da capa, exibir prévia e conferir capa no catálogo. Não há upload de arquivos pelo navegador.
+- [X] Integrar editora ao cadastro, à persistência e à resposta da API; confirmar teste com os dois repositórios e valor no JSON real.
+- [X] Mostrar menu administrativo somente para ADMIN; perfil somente após login, com dados da conta e posição inferior na barra lateral.
 - [X] Base de TypeScript, POO, API REST, banco relacional e testes de acervo e cadastro.
 - [ ] Testar o fluxo autenticado completo e concluir documentação de execução e preparação da explicação.
 - [X] Estados de carregamento, vazio e erro no catálogo.
 - [ ] Conferir formulários, mensagens e navegação das telas usadas na demonstração. O fechamento dos overlays por Escape já foi conferido; a ampliação da navegação dos cards pelo teclado permanece adiada.
 
-**Fora do trabalho de interface para 02/12:** reservas e fila, renovação e multa nas telas, administração por tela, edição de conta, histórico separado, notificações, recuperação de senha, filtros avançados e novos padrões Strategy/Specification. Reservas, renovação e multa já chegaram ao backend pelo merge; preservar esse código e seus testes, sem ampliar as telas previstas. Usar a margem para estudar e corrigir o núcleo e demonstrar o acervo inicial existente.
+**Fora do trabalho de interface para 02/12:** reservas/fila, cálculo detalhado e pagamento de multas nas telas, edição/exclusão administrativa pela UI, edição de conta, histórico separado, notificações, recuperação de senha, filtros avançados, upload de capas e novos padrões Strategy/Specification. Renovação e cadastro administrativo foram reincluídos pela usuária e concluídos, portanto não são mais pendências adiadas. O aviso de atraso é condicional; o texto informativo sobre multas permanece visível por escolha da usuária. Preservar o backend de reservas sem criar suas telas.
 
 **Recorte e avaliação:** os requisitos e a justificativa de POO continuam descrevendo o projeto completo. Este cronograma registra a versão demonstrável com base no enunciado fornecido, sem afirmar que houve aprovação específica de cada corte pelo professor. Herança entre usuários, encapsulamento das entidades, interfaces de repositório e regras de empréstimo permitem explicar POO com código real. Demonstrar ao menos um teste que rejeita uma operação inválida, além do caminho de sucesso.
 
-**Limite da previsão:** o volume restante é alto para 37 h a partir de 25/11 e desenvolvimento manual. As datas são metas sujeitas aos pontos de controle. Não considerar funcionalidades concluídas apenas por estarem programadas.
+**Limite da previsão:** restam validação, estudo e ensaios. Como o domingo foi utilizado também para cadastro, editora e interface por papel, não presumir que o primeiro ensaio já ocorreu. Usar o saldo real do dia; caso tenha acabado, redistribuir os três ensaios em 30/11 e 01/12, sem acrescentar horas.
 
 **Decisões de escopo:** a demonstração principal será local, com API, Vite e SQLite. O catálogo online já está validado; a publicação das novas funções é secundária e só ocorre depois do núcleo estável. Antes de publicar o servidor com JWT, configurar JWT_SECRET no Render. O arquivo SQLite no Render gratuito não tem garantia de persistência entre recriações do serviço. Preparar dados locais de demonstração; não depender do ambiente online para apresentar.
 
@@ -141,6 +149,8 @@ O marco de fluxo completo de empréstimos não foi atingido nessa janela. A etap
 
 ## 25 a 28/11 - Núcleo da versão apresentável (21 h)
 
+As caixas por dia abaixo preservam as metas históricas, não representam o estado atual. Em 29/11, empréstimo, renovação, lista e devolução foram confirmados; o checklist atualizado está no início e o plano restante está na seção seguinte. Não há registro que permita marcar todo o bloco de validação com duas contas e reinício como concluído.
+
 - [X] **Qua 25/11 (5 h previstas; duração real não registrada)** - Concluir proteção do acervo, ajustar testes e conferir 401/403 na rota real. Conectar login, sessão e saída na interface. Analisar o merge e iniciar o cliente de empréstimos. Encerrar o dia sem exigir tarefas adicionais.
 - [ ] **Qui 26/11 (5 h)** - Reservar 1 h para estudar o backend incorporado e o modal do catálogo. Nas 4 h restantes, corrigir a barra na URL de listarExemplares, transportar o ID do livro ao modal e conectar o botão de empréstimo. Consultar exemplares, escolher uma unidade disponível e solicitar o empréstimo com token; tratar carregamento, sucesso, falha e atualização da disponibilidade. Não reimplementar o backend existente.
 - [ ] **Sex 27/11 (5 h)** - Reservar 1 h para leitura e 4 h para criar a consulta de empréstimos do usuário no cliente HTTP, preencher a página existente com uma lista simples e conectar devolução. Atualizar a lista após devolver e tratar sessão inválida, vazio e erro. Sem ampliar a UI para reservas e renovação.
@@ -154,14 +164,15 @@ O marco de fluxo completo de empréstimos não foi atingido nessa janela. A etap
 
 ## 29/11 a 01/12 - Instalação, correções e três ensaios (16 h)
 
-- [ ] **Dom 29/11 (6 h)** - Reservar até 3 h para recuperação do núcleo ou conferência da instalação e dados locais, conforme o ponto de controle. Fazer o primeiro ensaio completo em 1 h. Usar 2 h para correções e README. Publicar as novas funções apenas se o fluxo local estiver estável e não houver bloqueios; configurar JWT_SECRET antes do deploy.
-- [ ] **Seg 30/11 (5 h)** - Fazer o segundo ensaio e responder perguntas sobre POO, HTTP, autenticação, transações e testes. Revisar documentação da API e a correspondência entre a justificativa e o código apresentado. Preparar vídeo ou capturas como plano B e usar o restante para correções críticas.
-- [ ] **Ter 01/12 (5 h)** - Fazer o terceiro ensaio, rodar a suíte completa, typechecks e build, conferir banco, materiais e instruções. Separar cópia do projeto e usar a margem restante para problemas críticos.
+- [X] **Dom 29/11 — desenvolvimento confirmado, dentro da referência de 6 h do dia; duração real não registrada** - Concluir cadastro administrativo, exemplar, capa por caminho, prévia e editora. Ajustar menu e perfil conforme sessão/papel e posição no rodapé. Atualizar documentação. O saldo do domingo não é conhecido.
+- [ ] **Dom 29/11 — somente se houver tempo dentro das 6 h** - Fazer primeiro ensaio de até 1 h com cadastro -> exemplar -> empréstimo -> renovação -> devolução. Anotar falhas e perguntas; não abrir novos recursos. Se não houver saldo, transferir esse ensaio para 30/11.
+- [ ] **Seg 30/11 (5 h)** - 1 h de estudo do caminho UI -> API -> serviço -> SQLite e exemplos de POO; 1h30 para fluxo completo com membro/admin e reinício da API, confirmando empréstimo, editora e disponibilidade; 1 h para primeiro ensaio ou segundo caso o primeiro tenha ocorrido no domingo; 1h30 para README, escopo e correções críticas. Se o primeiro ensaio ficou para hoje, reservar parte desse último bloco para um segundo ensaio curto e cronometrado.
+- [ ] **Ter 01/12 (5 h)** - 1 h para suíte completa, typecheck de server e web e build; 1 h para terceiro ensaio; 1 h para revisar regras, interfaces e testes; 1 h para vídeo/capturas, banco e cópia dos materiais; 1 h de margem para falhas críticas. Conferir dois ensaios anteriores registrados; se necessário, usar a margem para o ensaio faltante. Publicação online somente sem comprometer esses blocos e após configurar/verificar JWT_SECRET no Render.
 
 ## 02/12 - Apresentação
 
 - [ ] Conferir a inicialização local, os dados de demonstração e o plano B antes do horário da apresentação.
-- [ ] Demonstrar cadastro, login, busca, empréstimo e devolução; mostrar uma tentativa inválida e explicar a regra que a bloqueia.
+- [ ] Demonstrar cadastro/login, cadastro administrativo de livro e exemplar, busca, empréstimo, renovação e devolução; mostrar uma tentativa inválida e explicar a regra que a bloqueia. Ajustar o roteiro ao tempo de apresentação combinado.
 - [ ] Explicar o caminho de uma requisição, uma regra de negócio, uma transação e um teste.
 - [ ] Apresentar o escopo efetivamente concluído e as limitações registradas.
 
@@ -171,13 +182,13 @@ O marco de fluxo completo de empréstimos não foi atingido nessa janela. A etap
 |---|---|
 | Até 24/11 | Catálogo e cadastro online concluídos; login e JWT local testados; autorização e integração do front pendentes |
 | 25/11 | Login, sessão, saída e proteção do acervo concluídos localmente; backend de circulação incorporado; cliente de empréstimos iniciado |
-| 28/11 | Meta de fluxo de empréstimo/devolução demonstrável e congelamento de funcionalidades |
+| Até 29/11 | Fluxos de circulação e cadastro administrativo conferidos; editora e controle visual por papel concluídos; congelar novas funções |
 | 01/12 | Três ensaios, instalação conferida e materiais prontos |
 | 02/12 | Apresentação |
 
-Ao encerrar 25/11, restam 32 h previstas de 26/11 a 01/12: 16 h de integração, estudo e correções até 28/11 e 16 h de validação e preparação de 29/11 a 01/12. O backend recebido no merge substitui a implementação que estava agendada para 26 e 27/11. O plano não pressupõe horas adicionais.
+Em 29/11, considerar apenas o saldo real das 6 h do domingo, mais 10 h previstas para 30/11 e 01/12. Não repor horas dos dias anteriores nem presumir execução de ensaios. A implementação recebida no merge e as funcionalidades concluídas liberam o foco para validação, estudo e apresentação.
 
-Priorizar o fluxo autenticado com persistência e correção dos dados. Os itens retirados desta entrega não voltam ao planejamento antes da apresentação. A publicação completa online também não é condição para a demonstração local prevista no enunciado fornecido.
+Priorizar o fluxo autenticado com persistência e correção dos dados. Registrar renovação e cadastro administrativo como ampliações já concluídas; os demais itens adiados continuam fora do prazo. A publicação completa online não é condição para a demonstração local prevista no enunciado fornecido.
 
 Preservar os três ensaios. Quando uma meta falhar, atualizar a previsão e o registro do escopo em vez de marcar a tarefa como concluída.
 

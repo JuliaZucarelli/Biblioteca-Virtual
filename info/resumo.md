@@ -1,6 +1,6 @@
 # Resumo de desenvolvimento e estudo - Biblioteca Virtual
 
-**Registro atualizado em 25/11/2026, ao encerrar o trabalho do dia.**
+**Registro atualizado em 29/11/2026.**
 
 Este documento reúne as alterações realizadas, o funcionamento de cada parte e os testes feitos durante o desenvolvimento guiado. As datas organizam o histórico de trabalho e estudo. O cronograma registra as entregas concluídas e as próximas tarefas.
 
@@ -12,7 +12,7 @@ A interface em TypeScript e Vite consulta a API REST em Express. A API utiliza s
 Navegador -> cliente HTTP -> rota -> controller -> serviço -> repositório -> SQLite
 ```
 
-O catálogo e o cadastro pelo overlay foram publicados e validados online. Até 25/11, login local, sessão na aba e saída da conta foram conectados ao front e conferidos; a escrita do acervo recebeu autenticação e autorização administrativa. O merge do colaborador incorporou circulação com SQLite e API autenticada. O cliente de empréstimos foi iniciado, mas falta conectá-lo ao catálogo e às telas de consulta e devolução. A publicação dessas novas funções permanece sem confirmação. As seções datadas de 24/11 preservam o estado histórico; a atualização de 25/11 está na seção 14.
+O catálogo e o cadastro de usuários pelo overlay foram publicados e validados online. Até 29/11, login/sessão/saída, empréstimo pelo catálogo, lista de ativos, renovação e devolução foram conferidos localmente. Administradores podem cadastrar livros com capa por caminho e editora e incluir exemplares. O menu administrativo acompanha o papel da sessão; o perfil mostra a conta conectada no rodapé da barra lateral. A publicação dessas últimas alterações permanece sem confirmação. As seções anteriores preservam o histórico; a seção 15 registra o estado e as pendências atuais.
 
 ## 2. Base anterior - domínio, banco e API do acervo
 
@@ -682,7 +682,7 @@ A usuária confirmou typecheck sem erros após essas funções. Ainda não houve
 - As funções de consulta de exemplares e solicitação de empréstimo tiveram apenas aprovação de tipos relatada; a URL pendente e a ausência de ligação à UI impedem marcar o fluxo como concluído.
 - Esta atualização de documentação foi feita por leitura dos arquivos e resultados já registrados, sem nova execução da suíte.
 
-### Ponto exato para retomar em 26/11
+### Ponto para retomar em 26/11 — registro histórico, superado pela seção 15
 
 1. Corrigir a barra ausente na URL de listarExemplares.
 2. Estudar como o card entrega o ID do livro ao modal.
@@ -690,3 +690,100 @@ A usuária confirmou typecheck sem erros após essas funções. Ainda não houve
 4. Atualizar a disponibilidade exibida após sucesso.
 5. Implementar lista dos próprios empréstimos e devolução na página existente.
 6. Conferir o fluxo com duas contas, persistência após reiniciar a API e as regras de bloqueio; depois preparar os ensaios.
+
+## 15. Desenvolvimento de 26 a 29/11 — circulação na interface e cadastro administrativo
+
+### Empréstimo pelo catálogo e disponibilidade automática
+
+Em `web/src/catalogo.ts`, cada card passou a guardar `livro.id` em dataset.id. `DadosLivro` e getBookData, em script.ts, leem esse atributo; openBook registra livroSelecionadoId. Isso conecta o livro visualmente escolhido ao identificador real usado nas requisições.
+
+O botão do modal passou a exibir Emprestar. Seu evento verifica se já há solicitação em andamento, se existe ID e se existe sessão. Consulta listarExemplares, usa find para localizar uma unidade disponível e chama emprestarExemplar com o ID dessa unidade. A API continua responsável por disponibilidade, titularidade e limite de empréstimos, pois o resultado da consulta pode mudar antes de gravar a operação.
+
+O evento desabilita o botão durante a operação, mostra carregamento e apresenta o vencimento retornado. Compara o ID solicitado com o livro atualmente aberto para não escrever a resposta no modal de outro título. A usuária confirmou o empréstimo de Noites Brancas e a redução de duas unidades disponíveis para uma após recarregar.
+
+atualizarDisponibilidade faz nova consulta dos exemplares, conta os disponíveis e atualiza o texto do card e dataset.disponibilidade. A classe book-card__availability identifica especificamente esse parágrafo. Foi corrigido um seletor sem ponto, que procurava uma tag em vez de uma classe. A chamada de atualização fica num try/catch separado, para que uma falha visual não seja apresentada como falha do empréstimo já confirmado. A atualização sem recarregar foi conferida pela usuária.
+
+Foram corrigidas barras ausentes entre livros e o identificador nas URLs de listarExemplares e adicionarExemplar. Esses erros de rota não eram detectados pelo typecheck. Também ocorreram falhas de proxy ECONNREFUSED quando a API não estava rodando; a execução local exige manter dois terminais abertos, um para server e outro para web.
+
+### Lista de empréstimos e preservação do modelo visual
+
+`web/src/emprestimos.ts`, importado por main.ts, inicializa somente quando encontra emprestimosLista e emprestimosStatus. listarMeusEmprestimos envia GET /api/emprestimos com o token; a API seleciona os registros pelo usuário autenticado. A interface filtra ativo=true, mostra carregamento, erro ou lista vazia e cria os cards com elementos DOM e textContent.
+
+O parágrafo emprestimosStatus precisa permanecer no HTML mesmo sem subtítulo. Sua remoção fazia o inicializador retornar antes de carregar a lista. Foi restaurada a seção com aria-label e mantido o pedido de remover o texto Empréstimos da sua conta.
+
+Para manter o modelo HTML/CSS da usuária, o frontend consulta listarLivros e associa cada empréstimo a seu livro pelo livroId. A capa usa BASE_URL e o caminho público, e o autor vem do catálogo. O código usa os nomes de classes existentes para organizar capa à esquerda, título/autor acima, datas abaixo e indicador no canto superior. Foi corrigido BASE.URL para BASE_URL. O modelo de histórico enviado inicialmente foi substituído pela referência correta de empréstimo.
+
+dataEmprestimo e dataVencimento são formatadas com Intl.DateTimeFormatOptions em pt-BR. O indicador compara datas de calendário com Date.UTC e mostra dias restantes, Vence hoje ou dias em atraso; a condição de encerramento é apenas defensiva, pois a lista atual exibe ativos. O valor é recalculado ao carregar ou recriar o card, sem atualização automática à meia-noite.
+
+### Renovação e alteração da regra RN24
+
+renovarEmprestimo faz POST /api/emprestimos/:id/renovacoes com Authorization Bearer. O botão só é criado para empréstimos ativos, impede nova solicitação enquanto está desabilitado e recria o card com a resposta, atualizando vencimento e indicador. Foi necessário incluir corpo.append(renovar), pois criar o botão em memória não o insere na página.
+
+Inicialmente, a renovação contava 14 dias a partir da solicitação. Por decisão da usuária, a regra mudou: cada renovação acrescenta 14 dias ao vencimento atual, preservando o saldo de dias. ServicoCirculacao e o serviço antigo ServicoEmprestimos passaram a chamar adicionarDias(emprestimo.dataVencimento, prazoDias). O prazo inicial continua contando da retirada.
+
+RN24 foi atualizado no documento de requisitos. Permanecem o limite de duas renovações e os bloqueios por atraso, encerramento e, no serviço de circulação, reservas ativas e titularidade. No cenário controlado dos testes, vencimento dia(14) passa a dia(28), independentemente de renovar no dia 5 ou 10. As três expectativas antigas foram corrigidas; os 86 testes direcionados passaram. Datas já salvas antes da mudança não são recalculadas retroativamente.
+
+### Devolução, remoção do card e lista vazia
+
+devolverEmprestimo faz POST /api/emprestimos/:id/devolucao. RespostaDevolucao descreve o empréstimo encerrado, os dias de atraso e a multa em centavos. O backend encerra o empréstimo e atualiza o exemplar na transação, podendo destiná-lo à fila quando houver reserva.
+
+O botão Devolver usa classe própria no CSS e desabilita a si e a renovação durante a solicitação. Após sucesso, card.remove retira o empréstimo da lista visual; não exclui o registro do banco. O registro permanece disponível à API para o histórico futuro. A renovação, por sua vez, mantém replaceWith para atualizar o card ativo. Houve uma troca inicial desses comportamentos, depois corrigida e conferida.
+
+Após remover o card, a interface verifica os filhos de emprestimosLista. Sem cards, mostra Você não tem empréstimos ativos; a mesma mensagem é usada na carga vazia. Foi corrigido o ID sem o s e removido um bloco duplicado que sobrescrevia a mensagem. A usuária confirmou o comportamento.
+
+### Aviso de atraso e texto sobre multas
+
+EmprestimoResumo passou a incluir atrasado, calculado pelo backend. A página usa some sobre os ativos para mostrar o aviso Você tem livros atrasados somente quando há atraso. O texto informativo sobre multas permanece visível por solicitação da usuária. Foram corrigidos == para = na atribuição de hidden e o CSS display:flex que sobrepunha o atributo, usando .hero__info[hidden] { display: none; }.
+
+A atualização desse aviso imediatamente após devolver o último empréstimo atrasado não foi testada especificamente; incluir o caso na validação final. A mensagem fixa sobre regularizar para continuar emprestando deve ser conferida no roteiro em relação às regras efetivamente demonstradas, sem apresentar texto de interface como prova de um bloqueio adicional.
+
+### Cadastro administrativo de livros e exemplares
+
+`web/src/cadastro-livro.ts` foi criado e importado por main.ts. O formulário cadastroForm usa FormData para ler os campos pelo name; converte ano para número, mapeia descricao para sinopse e envia cadastrarLivro. A função faz POST /api/livros com JWT e exige sessão/papel administrativo na interface; o servidor mantém a proteção real por autenticar e exigirAdmin. Respostas de validação e conflito são apresentadas na tela. O formulário é limpo após sucesso.
+
+A seção exemplarForm contém select, status e botão para incluir uma unidade. carregarLivrosParaExemplar consulta o catálogo e cria opções cujo value é o ID e cujo texto é o título. Após cadastrar um livro, a lista é recarregada e o novo ID é selecionado. adicionarExemplar envia POST /api/livros/:id/exemplares com corpo {}, permitindo ao backend gerar o código de tombo. A usuária confirmou a criação de TOMBO-020. Cada envio concluído cria uma unidade.
+
+Foi corrigido o ID adicionarExemplar para adicionarExemplarBotao na função de carga, que antes encerrava sem consultar os livros. Na autenticação, uma conta local nova com papel ADMIN permitiu validar o cadastro; contas do ambiente online e do banco local não devem ser confundidas.
+
+### Capa por caminho público e prévia
+
+O seletor de arquivo foi substituído pelo input capaCaminho, name=capa e limite de 300 caracteres. A solução atual usa imagens já presentes em web/public/img e salva caminhos como /img/livro-demonstracao.jpg. Não há upload pelo navegador; novas imagens precisam acompanhar a publicação do frontend. Cadastrar um caminho não cria nem copia o arquivo.
+
+O formulário envia String(campos.get("capa") ?? "").trim(). A prévia usa BASE_URL para compor o endereço; input atualiza src, load mostra a imagem, error esconde uma falha e reset remove a imagem. O CSS específico de hidden impede display:block de manter a prévia visível indevidamente. Foram restaurados o campo HTML e os eventos quando ficaram ausentes nas versões editadas durante o estudo. A usuária confirmou tanto a prévia quanto a capa salva e exibida no catálogo.
+
+### Editora em todas as camadas do cadastro de acervo
+
+Livro ganhou public editora: string = "" ao final do construtor, preservando chamadas anteriores. SCHEMA_SQL inclui editora TEXT NOT NULL DEFAULT ''. Para bancos existentes, abrirBanco consulta PRAGMA table_info(livros) e executa ALTER TABLE somente se a coluna não existir. Essa atualização preserva os registros e evita coluna duplicada ao reiniciar. Foram corrigidos o parêntese do PRAGMA, TEXTO para TEXT e um fechamento duplicado no CREATE TABLE. A API voltou a iniciar e a usuária confirmou a correção.
+
+RepositorioSQLite passou a selecionar editora, reconstruí-la no objeto Livro e incluí-la nos parâmetros de INSERT e UPDATE. A ordem dos valores acompanha os marcadores ?. Em validacao-acervo, DadosLivro e CAMPOS_LIVRO aceitam editora, com limite de 200 caracteres. O campo é opcional no POST/PUT, usa texto vazio quando omitido e só é alterado no PATCH quando enviado. O serviço preserva a editora atual antes de aplicar alterações, passa o valor ao construtor e o devolve em LivroResumo.
+
+No frontend, DadosCadastroLivro e LivroResumo descrevem editora; cadastro-livro lê o campo de mesmo name e o envia como texto sem espaços nas pontas. O teste novo de cadastro e consulta foi aprovado com memória e SQLite. A resposta real da API mostrou L12, Livro do Desassossego, com editora Principis; livros anteriores sem o dado retornam texto vazio. Não houve confirmação específica de reinício do processo após esse cadastro real, portanto a conferência permanece no roteiro final.
+
+A editora não foi acrescentada visualmente ao card ou modal do catálogo; o valor está disponível na resposta da API. O repositório específico de circulação ainda reconstrói livros sem selecionar esse novo campo; seus resumos atuais não expõem editora. A funcionalidade demonstrada de editora é o cadastro e a consulta pelo acervo.
+
+### Menu administrativo e perfil da sessão
+
+atualizarAreaAdministrativa consulta a sessão e mostra .sidebar__admin somente quando papel é ADMIN. A API continua responsável por rejeitar escrita não autorizada; esconder o link não impede alguém de digitar o endereço da página.
+
+atualizarPerfil esconde .sidebar__profile sem sessão e, com sessão, preenche nome, papel e iniciais da conta. As duas funções executam ao carregar a página, após salvar o login e depois de sair. Foi removido encerrarSessao do nível principal do arquivo: aquela chamada apagava a sessão ao abrir a página. O logout permanece no evento de saída.
+
+Regras CSS específicas fazem hidden prevalecer sobre display:flex nos blocos de admin e perfil. Como o bloco administrativo criava o espaço automático da barra, o perfil de membro subia quando ele era escondido. A regra .sidebar__admin[hidden] + .sidebar__profile { margin-top: auto; } mantém o perfil no rodapé para membros, preservando a organização administrativa existente. A usuária confirmou que tudo funciona após esses ajustes. O link pessoal Conta permaneceu separado do bloco administrativo.
+
+### Evidência de testes e estado final desta atualização
+
+- A mudança de renovação teve 86 testes direcionados aprovados após ajustar três datas esperadas.
+- O teste novo de editora passou nos dois repositórios.
+- A execução completa anexada apresentou 372 testes em 22 arquivos: 368 aprovados e 4 falhas causadas por editora ausente nos objetos esperados de GET e POST. Após acrescentar editora: "", a usuária confirmou todos os testes aprovados.
+- Typechecks foram confirmados ao longo das etapas e houve build aprovado antes das últimas ampliações; repetir ambos os typechecks, suíte e build na preparação final.
+- Foram confirmados testes manuais de empréstimo, disponibilidade automática, lista, renovação inicial, devolução, prévia/capa salva, exemplar e menu/perfil. Não presumir teste de todas as combinações a partir da confirmação geral.
+- Esta solicitação alterou somente cronograma e resumo; nenhum teste foi executado novamente nesta atualização documental.
+
+### Próximas ações até 01/12
+
+1. Congelar novas funcionalidades. Histórico separado, reservas na UI e upload de capa ficam para depois.
+2. Repetir fluxo de cadastro com capa/editora, exemplar, empréstimo, renovação pela regra nova e devolução com contas de membro/admin.
+3. Reiniciar a API com o arquivo local e conferir dados, prazo e editora, sem executar db:reset. Conferir aviso após a última devolução atrasada e bloqueios por limite/titularidade.
+4. Rodar typecheck e testes em server e typecheck/build em web, após os últimos ajustes.
+5. Revisar README/instruções, dados de demonstração e roteiro com classes, métodos, encapsulamento, herança, interfaces e um teste de regra de negócio.
+6. Fazer três ensaios registrados e preparar cópia/vídeo ou capturas. Não considerar ensaios concluídos sem confirmação.
+7. Confirmar JWT_SECRET no Render antes de publicar a versão nova; manter a demonstração local como principal e registrar a limitação de persistência do serviço gratuito.
