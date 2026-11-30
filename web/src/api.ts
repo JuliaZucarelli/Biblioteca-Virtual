@@ -452,3 +452,36 @@ export async function adicionarExemplar(livroId : string) : Promise<ExemplarResu
     const exemplar: ExemplarResumo = await resposta.json()
     return exemplar
 }
+
+// consulta o ranking e retorna os livros para montar os cards
+export async function listarDestaques() : Promise<LivroResumo[]> {
+    const enderecoApi = import.meta.env.VITE_API_URL ?? ""
+
+    const resposta = await fetch(`${enderecoApi}/api/livros/destaques`)
+
+    if(!resposta.ok) {
+        throw new Error("Não foi possível carregar os destaques.")
+    }
+
+    const livros: LivroResumo[] = await resposta.json()
+    return livros
+}
+
+// informa que um livro foi aberto
+export async function registrarAcesso(livroId : string) : Promise<void> {
+    const enderecoApi = import.meta.env.VITE_API_URL ?? ""
+
+    const resposta = await fetch(
+        `${enderecoApi}/api/livros/${
+            encodeURIComponent(livroId)
+        }/acessos`,
+        {
+            method : "POST"
+        }
+    )
+
+    if(!resposta.ok) {
+        throw new Error("Não foi possível registrar o acesso ao livro.")
+    }
+
+}

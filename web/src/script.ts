@@ -1,5 +1,13 @@
 import { elementoFocado, porId } from "./dom";
-import { cadastrarUsuario, iniciarSessao, obterSessao, encerrarSessao, listarExemplares, emprestarExemplar } from "./api";
+import { 
+  cadastrarUsuario, 
+  iniciarSessao, 
+  obterSessao, 
+  encerrarSessao, 
+  listarExemplares, 
+  emprestarExemplar, 
+  registrarAcesso } 
+from "./api";
 
 /* ========== MODAL DO LIVRO ========== */
 
@@ -113,6 +121,14 @@ function iniciarModalLivro(): void {
   function openBook(card: HTMLElement): void {
     const book = getBookData(card)
     livroSelecionadoId = book.id
+
+    // registra somente livros que possuem um identificador real 
+    if(book.id) {
+      // envia o POST que incrementa o contador
+      void registrarAcesso(book.id).catch((erro : unknown) => {
+        console.warn("Não foi possível registrar o acesso.", erro)
+      })
+    }
 
     modal!.cover.src = book.capa
     modal!.cover.alt = `capa do livro ${book.titulo}`

@@ -3,7 +3,7 @@ import { listarLivros } from "./api";
 import type { LivroResumo } from "./api";
 
 // função que recebe um livro e monsta a estrutura em memoria
-function criarCardLivro(livro: LivroResumo): HTMLElement {
+export function criarCardLivro(livro: LivroResumo): HTMLElement {
   const card = document.createElement("article")
   card.className = "book-card catalog-book"
 
