@@ -1,7 +1,7 @@
 import { porId } from "./dom";
 import { listarLivros, listarMeusEmprestimos, obterSessao } from "./api";
 import type { EmprestimoResumo, LivroResumo } from "./api";
-import { formatarData, formatarMoeda } from "./formato";
+import { formatarData, formatarMoeda, urlDaCapa } from "./formato";
 
 /* Página "Histórico": todos os empréstimos do usuário logado (devolvidos, em andamento e atrasados). */
 
@@ -65,7 +65,7 @@ function iniciarHistorico(): void {
     const capa = criar("div", "emprestimos-card__cover");
     if (livro?.capa) {
       const img = document.createElement("img");
-      img.src = import.meta.env.BASE_URL + livro.capa.replace(/^\/+/, "");
+      img.src = urlDaCapa(livro.capa);
       img.alt = `Capa do livro ${e.livroTitulo}`;
       img.loading = "lazy";
       capa.append(img);

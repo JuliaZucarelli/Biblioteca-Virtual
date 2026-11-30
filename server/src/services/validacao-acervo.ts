@@ -17,6 +17,9 @@ export interface DadosLivro {
 
 const CAMPOS_LIVRO = ["titulo", "autor", "isbn", "ano", "genero", "sinopse", "capa", "editora"]
 const LIMITES: Record<string, number> = { titulo: 200, autor: 200, genero: 100, sinopse: 5000, capa: 300, codigo: 50, editora: 200 }
+// capa enviada como imagem (data URL base64, já reduzida pelo site): limite próprio, bem maior que o de um caminho
+const LIMITE_CAPA_IMAGEM = 200_000
+const CAPA_IMAGEM = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/
 
 type Corpo = Record<string, unknown>
 
@@ -57,6 +60,22 @@ function lerTexto(corpo: Corpo, campo: string, naoVazio: boolean): string | unde
     return texto
 }
 
+// a capa é um caminho/endereço (até 300 caracteres) ou uma imagem em data URL
+function lerCapa(corpo: Corpo): string | undefined {
+    const valor = corpo.capa
+    if (typeof valor === "string" && valor.trim().toLowerCase().startsWith("data:")) {
+        const texto = valor.trim()
+        if (!CAPA_IMAGEM.test(texto)) {
+            throw new ErroValidacao("A imagem da capa deve ser JPG, PNG ou WebP em base64.")
+        }
+        if (texto.length > LIMITE_CAPA_IMAGEM) {
+            throw new ErroValidacao("A imagem da capa é grande demais. Use uma imagem menor.")
+        }
+        return texto
+    }
+    return lerTexto(corpo, "capa", false)
+}
+
 function lerIsbn(corpo: Corpo): string | undefined {
     const texto = lerTexto(corpo, "isbn", true)
     if (texto === undefined) return undefined
@@ -94,7 +113,7 @@ export function lerLivroCompleto(corpo: unknown): DadosLivro {
         ano: exigir(lerAno(c), "ano"),
         genero: exigir(lerTexto(c, "genero", true), "genero"),
         sinopse: lerTexto(c, "sinopse", false) ?? "",
-        capa: lerTexto(c, "capa", false) ?? "",
+        capa: lerCapa(c) ?? "",
         editora: lerTexto(c, "editora", false) ?? "",
     }
 }
@@ -114,7 +133,7 @@ export function lerLivroParcial(corpo: unknown): Partial<DadosLivro> {
     const ano = lerAno(c)
     const genero = lerTexto(c, "genero", true)
     const sinopse = lerTexto(c, "sinopse", false)
-    const capa = lerTexto(c, "capa", false)
+    const capa = lerCapa(c)
     const editora = lerTexto(c, "editora", false)
 
     if (titulo !== undefined) dados.titulo = titulo

@@ -1,5 +1,7 @@
 import { porId } from "./dom";
 import { cadastrarLivro, listarLivros, adicionarExemplar } from "./api";
+import { prepararCapa } from "./imagem";
+import { urlDaCapa } from "./formato";
 
 function iniciarCadastroLivro(): void {
     const form = porId<HTMLFormElement>("cadastroForm")
@@ -9,23 +11,56 @@ function iniciarCadastroLivro(): void {
     if(!form || !mensagem || !botao) return
 
     const capaInput = porId<HTMLInputElement>("capaCaminho")
+    const arquivoInput = porId<HTMLInputElement>("capaArquivo")
+    const capaMensagem = porId("capaMensagem")
     const previa = form.querySelector<HTMLImageElement>(".cadastro-card__cover-preview")
+
+    // capa escolhida no computador, já reduzida (data URL); tem prioridade sobre o caminho digitado
+    let capaEnviada = ""
 
     if(capaInput && previa) {
         const atualizarPrevia = (): void => {
-            const caminho = capaInput.value.trim()
+            const endereco = capaEnviada || urlDaCapa(capaInput.value)
             previa.hidden = true
 
-            if(!caminho) {
+            if(!endereco) {
                 previa.removeAttribute("src")
                 return
             }
 
             previa.alt = "Prévia da capa do livro"
-            previa.src = import.meta.env.BASE_URL + caminho.replace(/^\/+/, "")
+            previa.src = endereco
         }
 
-        capaInput.addEventListener("input", atualizarPrevia)
+        capaInput.addEventListener("input", () => {
+            // digitar um caminho substitui a imagem escolhida
+            capaEnviada = ""
+            if(arquivoInput) arquivoInput.value = ""
+            atualizarPrevia()
+        })
+
+        arquivoInput?.addEventListener("change", async () => {
+            const arquivo = arquivoInput.files?.[0]
+            if(!arquivo) return
+
+            if(capaMensagem) capaMensagem.textContent = "Preparando imagem..."
+
+            try {
+                capaEnviada = await prepararCapa(arquivo)
+                capaInput.value = ""
+                if(capaMensagem) capaMensagem.textContent = `Capa pronta: ${arquivo.name}`
+            } catch(erro : unknown) {
+                capaEnviada = ""
+                arquivoInput.value = ""
+                if(capaMensagem) {
+                    capaMensagem.textContent =
+                        erro instanceof Error ? erro.message : "Não foi possível usar essa imagem."
+                }
+            }
+
+            atualizarPrevia()
+        })
+
         previa.addEventListener("load", () => {
             previa.hidden = false
         })
@@ -33,12 +68,17 @@ function iniciarCadastroLivro(): void {
             previa.hidden = true
         })
         form.addEventListener("reset", () => {
+            capaEnviada = ""
             previa.hidden = true
             previa.removeAttribute("src")
+            if(capaMensagem) capaMensagem.textContent = ""
         })
 
         atualizarPrevia()
     }
+
+    // usado no envio: a imagem escolhida ou, se não houver, o caminho digitado
+    const capaFinal = (): string => capaEnviada || String(new FormData(form).get("capa") ?? "").trim()
 
     form.addEventListener("submit", async (evento) => {
         evento.preventDefault()
@@ -58,7 +98,7 @@ function iniciarCadastroLivro(): void {
                 ano : Number(campos.get("ano")),
                 isbn : String(campos.get("isbn") ?? ""),
                 sinopse : String(campos.get("descricao") ?? ""),
-                capa : String(campos.get("capa") ?? "").trim(),
+                capa : capaFinal(),
                 editora : String(campos.get("editora") ?? "").trim()
             })
 

@@ -271,3 +271,10 @@
 
 
 
+
+
+.cadastro-field__hint {
+  margin: var(--space-1, 4px) 0 0;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}

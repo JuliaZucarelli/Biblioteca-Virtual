@@ -255,6 +255,36 @@ describe.each(implementacoes)("API REST de livros (repositório: %s)", (_nome, c
             expect(res.body).toMatchObject({ sinopse: "", capa: "" })
         })
 
+        it("aceita a capa enviada como imagem em base64", async () => {
+            const capa = "data:image/jpeg;base64," + "A".repeat(5000)
+
+            const res = await request(app)
+                .post("/api/livros")
+                .set("Authorization", `Bearer ${tokenAdmin}`)
+                .send({ ...livroValido, capa })
+
+            expect(res.status).toBe(201)
+            expect(res.body.capa).toBe(capa)
+        })
+
+        it("rejeita capa em data URL que não é imagem JPG, PNG ou WebP", async () => {
+            const res = await request(app)
+                .post("/api/livros")
+                .set("Authorization", `Bearer ${tokenAdmin}`)
+                .send({ ...livroValido, capa: "data:text/html;base64,PHNjcmlwdD4=" })
+
+            expect(res.status).toBe(400)
+        })
+
+        it("rejeita imagem de capa acima do limite", async () => {
+            const res = await request(app)
+                .post("/api/livros")
+                .set("Authorization", `Bearer ${tokenAdmin}`)
+                .send({ ...livroValido, capa: "data:image/png;base64," + "A".repeat(200_001) })
+
+            expect(res.status).toBe(400)
+        })
+
         it("remove espaços nas pontas dos textos", async () => {
             const res = await request(app)
                 .post("/api/livros")
