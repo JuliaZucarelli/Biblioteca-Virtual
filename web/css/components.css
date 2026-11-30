@@ -588,10 +588,81 @@
   display: none;
 }
 
+
+/* ===== Histórico de empréstimos ===== */
+.lista-status {
+  min-height: 1.5em;
+  margin: var(--space-3, 12px) 0;
+  color: var(--color-text-secondary);
+}
+.lista-status--erro {
+  color: var(--color-danger-text);
+}
+.lista-status a {
+  color: i-nherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.lista-vazia {
+  grid-column: 1 / -1;
+  color: var(--color-text-secondary);
+}
+
 .sidebar__admin[hidden] {
   display: none;
 }
 
 .sidebar__profile[hidden] {
   display: none;
+}
+
+/* Histórico de empréstimos */
+.lista-status {
+  min-height: 1.5em;
+  margin: var(--space-3, 12px) 0;
+  color: var(--color-text-secondary);
+}
+
+.lista-status--erro {
+  color: var(--color-danger-text);
+}
+
+.lista-status a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.lista-vazia {
+  grid-column: 1 / -1;
+  color: var(--color-text-secondary);
+}
+
+.historico-card {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.historico-card .emprestimos-card__body {
+  display: flex;
+  flex-direction: column;
+}
+
+.historico-card__informacoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.historico-card__informacoes > p {
+  margin: 0;
+  white-space: normal;
+}
+
+.historico-card__renovacoes {
+  color: var(--color-text-secondary);
 }
