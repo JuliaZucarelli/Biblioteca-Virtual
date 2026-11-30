@@ -60,6 +60,20 @@ export class ServicoAcervo {
 
     // ---------- livros ----------
 
+    async registrarAcesso(livroId: string): Promise<void> {
+        const registrado = await this.repositorio.registrarAcesso(livroId)
+
+        if (!registrado) {
+            throw new ErroNaoEncontrado("Livro não encontrado.")
+        }
+    }
+
+    async listarDestaques() : Promise<LivroResumo[]> {
+        const livros = await this.repositorio.listarDestaques(4)
+
+        return Promise.all(livros.map(livro => this.resumir(livro)))
+    }
+
     async listarLivros(): Promise<LivroResumo[]> {
         const livros = await this.repositorio.listarLivros()
         return Promise.all(livros.map(livro => this.resumir(livro)))
@@ -221,4 +235,5 @@ export class ServicoAcervo {
             disponiveis: exemplares.filter(e => e.disponivel).length,
         }
     }
+
 }

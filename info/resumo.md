@@ -1,6 +1,6 @@
 # Resumo de desenvolvimento e estudo - Biblioteca Virtual
 
-**Registro atualizado em 29/11/2026.**
+**Registro atualizado em 30/11/2026.**
 
 Este documento reúne as alterações realizadas, o funcionamento de cada parte e os testes feitos durante o desenvolvimento guiado. As datas organizam o histórico de trabalho e estudo. O cronograma registra as entregas concluídas e as próximas tarefas.
 
@@ -790,6 +790,8 @@ Regras CSS específicas fazem hidden prevalecer sobre display:flex nos blocos de
 
 ## 16. Histórico integrado à main e planejamento de destaques — 29/11
 
+Esta seção preserva o planejamento de 29/11. Os destaques foram implementados em 30/11 e estão descritos na seção 17.
+
 ### Integração do trabalho do colaborador
 
 A PR #5, Adiciona historico de emprestimos, trouxe historico.ts, formato.ts, área dinâmica em historico.html, tipos complementares em api.ts e estilos de status. A integração foi realizada primeiro em codex/integrar-historico para preservar o cadastro e os ajustes recentes.
@@ -825,3 +827,41 @@ A contagem começa a partir da implementação; visitas anteriores não podem se
 ### Pendências de preparação mantidas
 
 Histórico deixou de ser melhoria futura e passa a integrar o roteiro confirmado. Além dos destaques solicitados, não ampliar funcionalidades antes de 02/12. Em 30/11 e 01/12, concluir verificações finais após a integração, instruções de execução, fluxo com duas contas e reinício e três ensaios registrados. Nenhum ensaio foi marcado como feito a partir apenas de teste funcional. A demonstração local permanece a principal; publicação online continua uma etapa separada.
+
+## 17. Destaques por acessos — concluído e conferido em 30/11
+
+### Banco e repositórios
+
+A branch feat/destaques acrescentou acessos à tabela livros: INTEGER NOT NULL DEFAULT 0, com CHECK para impedir valores negativos. abrirBanco verifica a existência da coluna e aplica ALTER TABLE ao banco antigo sem apagar registros. Uma vírgula ausente entre editora e acessos no esquema foi corrigida antes de iniciar a API.
+
+RepositorioAcervo declara registrarAcesso e listarDestaques. No SQLite, registrarAcesso executa UPDATE livros SET acessos = acessos + 1 WHERE id = ?, retornando se alguma linha foi alterada. O incremento ocorre em uma operação, sem leitura seguida de escrita sujeita a perder contagem. Na memória, um Map por instância guarda o contador; IDs inexistentes retornam false.
+
+listarDestaques mantém somente livros com acessos e ordena pela contagem decrescente, usando ID crescente no empate e respeitando o limite. O SQLite usa WHERE/ORDER BY/LIMIT; a memória usa filter/sort/slice. A consulta devolve entidades Livro, e o serviço as transforma em LivroResumo com disponibilidade. O serviço solicita até quatro títulos.
+
+### Serviço e rotas
+
+ServicoAcervo.registrarAcesso delega ao repositório e lança ErroNaoEncontrado quando o ID não existe. O controller confirma o registro com 204, sem JSON. A rota pública POST /api/livros/:id/acessos permite medir também visitas sem login; a consulta pública GET /api/livros/destaques não incrementa contadores. A rota fixa de destaques fica antes de /:id, para que destaques não seja interpretado como um ID.
+
+Na execução dos testes HTTP, foi encontrado um erro de posição: res.status(204).end estava em obter, depois da resposta JSON, e faltava no registro de acesso. Isso deixava o POST aguardando até o timeout. O encerramento foi movido para registrarAcesso, preservando a resposta JSON de obter. Esse caso mostrou por que observar o contador mudar não basta para comprovar que a resposta HTTP terminou corretamente.
+
+### Frontend e home
+
+api.ts recebeu listarDestaques e registrarAcesso. A primeira lê JSON da consulta; a segunda envia POST e não tenta interpretar o corpo vazio de 204. openBook registra um acesso quando o card tem ID real. A chamada não bloqueia o modal; falhas são tratadas com console.warn sem impedir a leitura ou o empréstimo.
+
+O HTML fixo de quatro livros foi substituído por destaquesStatus e destaquesGrid. Uma divergência de ID, destaqueStatus sem s, fazia o inicializador encerrar antes da consulta; foi corrigida. destaques.ts consulta o ranking ao carregar a home e usa criarCardLivro, exportada de catalogo.ts, para reutilizar a montagem e os dados do modal. A classe catalog-book é removida nos cards da home. main.ts importa o novo módulo.
+
+A seção mostra carregamento, falha ou ausência de acessos. Com ranking vazio, orienta explorar o acervo; não foi criada a seleção inicial sugerida no planejamento. Ao abrir um detalhe e voltar à home, o ranking é consultado novamente. Não existe atualização contínua da ordem enquanto a home permanece aberta.
+
+### Testes e significado da contagem
+
+A usuária confirmou incremento de uma unidade no banco após o POST, presença no ranking, mudança de ordem pelos acessos e persistência no teste manual solicitado. Os dois testes de contrato novos verificam ranking vazio, ordem, limite, desempate e ID inexistente, executados com memória e SQLite e confirmados pela usuária.
+
+Os testes HTTP foram colocados dentro de describe.each para aproveitar a aplicação e o beforeEach dos dois repositórios. A execução observada após corrigir o controller aprovou quatro testes: registro público com 204, ranking com 200 e ID inexistente com 404 sem alterar a lista. Os demais foram ignorados nessa execução direcionada. O Vitest ainda emitiu o aviso de demora no encerramento interno.
+
+Em seguida, a usuária confirmou a verificação completa de server (typecheck e testes), web (typecheck e build) e a conferência no navegador. O total atualizado da suíte não foi informado; não substituir o último total explícito de 372 por uma contagem inferida. Esta atualização documental não executou testes novamente.
+
+Um acesso representa uma abertura do detalhe, inclusive repetida pela mesma pessoa. Não representa visitantes únicos, empréstimos ou leituras concluídas. Os dados começam na implementação e são compartilhados por quem usa o mesmo backend; não há unificação entre banco local e Render, nem recuperação de visitas antigas. O contador não é um mecanismo antifraude.
+
+### Estado para a próxima etapa
+
+O trabalho está validado localmente em feat/destaques e ainda precisa de commit e integração à main. Preparar o commit após revisar as alterações, abrir/mesclar a PR pelo fluxo habitual e conferir a versão integrada. Manter a publicação separada da validação local. Depois, concluir README e materiais e registrar os ensaios para 02/12; nenhuma nova funcionalidade está prevista.

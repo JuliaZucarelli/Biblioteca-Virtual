@@ -11,8 +11,18 @@ export class LivrosController {
 
     // ---------- /livros ----------
 
+    registrarAcesso = async(req : Request, res : Response) : Promise<void> => {
+        await this.servico.registrarAcesso(idDoLivro(req))
+        res.status(204).end()
+    }
+
     listar = async (_req: Request, res: Response): Promise<void> => {
         res.json(await this.servico.listarLivros())
+    }
+
+    listarDestaques = async (req : Request, res : Response) : Promise<void> => {
+        const livros = await this.servico.listarDestaques()
+        res.json(livros)
     }
 
     // 201 Created + cabeçalho Location apontando para o recurso novo

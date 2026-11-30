@@ -1,14 +1,14 @@
-# Cronograma - Biblioteca Virtual (v16 — histórico integrado e destaques planejados)
+# Cronograma - Biblioteca Virtual (v17 — destaques concluídos e ensaios)
 
-**Atualizado em 29/11/2026. Apresentação em 02/12/2026.**
+**Atualizado em 30/11/2026. Apresentação em 02/12/2026.**
 
 **Prazo de preparação:** concluir a versão apresentável e os materiais até 01/12. A data de entrega formal deve seguir o combinado com o professor.
 
 **Capacidade de referência:** 5 h de segunda a sexta e 6 h aos sábados e domingos, incluindo estudo, implementação manual e testes. Em 29/11, parte do domingo já foi utilizada no desenvolvimento; não contabilizar novamente as 6 h como saldo disponível. De 30/11 a 01/12 há 10 h previstas. As horas de 02/12 são destinadas à apresentação.
 
-**Situação em 29/11:** circulação, cadastro administrativo, capa, editora e interface por papel concluídos localmente. O histórico do colaborador foi incorporado pela PR #6 à main e a usuária confirmou o teste funcional. Mostra somente devolvidos da conta conectada, com capa, datas e renovações na mesma linha quando há espaço. Amanhã, 30/11, foi solicitada a seção de destaques com os livros mais acessados. Essa função ainda não está implementada. A validação online das últimas alterações não foi confirmada.
+**Situação em 30/11:** circulação, cadastro administrativo, capa, editora e interface por papel concluídos localmente. O histórico do colaborador foi incorporado pela PR #6 à main e a usuária confirmou o teste funcional. Mostra somente devolvidos da conta conectada, com capa, datas e renovações na mesma linha quando há espaço. Destaques por acessos concluídos e conferidos localmente em 30/11: contador SQLite, ranking público e cards dinâmicos da home. Branch feat/destaques ainda precisa de commit e integração à main. A validação online das últimas alterações não foi confirmada.
 
-**Verificações até 29/11:** após alterar a renovação, os 86 testes direcionados passaram. Na inclusão de editora, o teste de cadastro e consulta passou com memória e SQLite. A execução completa anexada teve 372 testes, com 4 falhas apenas nas respostas esperadas sem editora; após o ajuste, a usuária confirmou todos aprovados, total de referência 372 em 22 arquivos. Foram confirmados testes manuais de empréstimo, disponibilidade, renovação, devolução, capa, exemplar e visibilidade por sessão. Repetir typechecks, suíte e build antes da entrega; essas verificações finais após todos os ajustes ainda não foram registradas. Esta atualização documental não executou os testes novamente.
+**Verificações até 30/11:** após alterar a renovação, os 86 testes direcionados passaram. Na inclusão de editora, o teste de cadastro e consulta passou com memória e SQLite. A execução completa anexada teve 372 testes, com 4 falhas apenas nas respostas esperadas sem editora; após o ajuste, a usuária confirmou todos aprovados, total de referência 372 em 22 arquivos. Foram confirmados testes manuais de empréstimo, disponibilidade, renovação, devolução, capa, exemplar e visibilidade por sessão. Em 30/11, os quatro testes HTTP de destaques passaram na execução observada; a usuária confirmou também suíte completa, typechecks, build e conferência manual sem falhas, sem informar novo total. Repetir após o merge se houver alterações ou conflitos. Esta atualização documental não executou os testes novamente.
 
 **Regra de acompanhamento:** [X] indica conclusão confirmada; [ ] indica pendência. Backend local, integração ao front e publicação são acompanhados separadamente. A disponibilidade do método de permissão e do middleware em testes não conclui a autorização das rotas reais.
 
@@ -43,13 +43,13 @@
 - [X] Integrar editora ao cadastro, à persistência e à resposta da API; confirmar teste com os dois repositórios e valor no JSON real.
 - [X] Mostrar menu administrativo somente para ADMIN; perfil somente após login, com dados da conta e posição inferior na barra lateral.
 - [X] Integrar histórico do colaborador, resolver conflitos em main.ts/components.css preservando cadastro e visibilidade, filtrar devolvidos e conferir a interface. PR #6 incorporada à main; teste funcional confirmado pela usuária.
-- [ ] Substituir os destaques estáticos da home por livros mais acessados, conforme o bloco de 30/11. Implementação e testes ainda pendentes.
+- [X] Substituir destaques estáticos por até quatro livros com acessos, ordenados por contagem decrescente e ID crescente; registrar acessos ao abrir o modal e conferir ranking e persistência.
 - [X] Base de TypeScript, POO, API REST, banco relacional e testes de acervo e cadastro.
 - [ ] Testar o fluxo autenticado completo e concluir documentação de execução e preparação da explicação.
 - [X] Estados de carregamento, vazio e erro no catálogo.
 - [ ] Conferir formulários, mensagens e navegação das telas usadas na demonstração. O fechamento dos overlays por Escape já foi conferido; a ampliação da navegação dos cards pelo teclado permanece adiada.
 
-**Fora do trabalho de interface para 02/12:** reservas/fila, cálculo detalhado e pagamento de multas nas telas, edição/exclusão administrativa pela UI, edição de conta, notificações, recuperação de senha, filtros avançados, upload de capas e novos padrões Strategy/Specification. Renovação, cadastro administrativo e histórico foram reincluídos e concluídos. O aviso de atraso é condicional; o texto sobre multas permanece visível. Destaques por acessos são uma ampliação solicitada agora, ainda pendente.
+**Fora do trabalho de interface para 02/12:** reservas/fila, cálculo detalhado e pagamento de multas nas telas, edição/exclusão administrativa pela UI, edição de conta, notificações, recuperação de senha, filtros avançados, upload de capas e novos padrões Strategy/Specification. Renovação, cadastro administrativo e histórico foram reincluídos e concluídos. O aviso de atraso é condicional; o texto sobre multas permanece visível. Destaques por acessos foram concluídos em 30/11; não iniciar outras ampliações.
 
 **Recorte e avaliação:** os requisitos e a justificativa de POO continuam descrevendo o projeto completo. Este cronograma registra a versão demonstrável com base no enunciado fornecido, sem afirmar que houve aprovação específica de cada corte pelo professor. Herança entre usuários, encapsulamento das entidades, interfaces de repositório e regras de empréstimo permitem explicar POO com código real. Demonstrar ao menos um teste que rejeita uma operação inválida, além do caminho de sucesso.
 
@@ -171,16 +171,20 @@ As caixas por dia abaixo preservam as metas históricas, não representam o esta
 - [ ] **Seg 30/11 (5 h)** - Até 3 h para estudar e implementar destaques por acessos, incluindo testes pertinentes; 1 h para conferir home, catálogo, circulação e histórico e corrigir bloqueios; 1 h para primeiro ensaio e anotações. Se o primeiro ensaio já ocorreu no domingo, usar o bloco para o segundo. Rever a estimativa ao concluir a leitura inicial; se destaques excederem 3 h, registrar pendências e priorizar correções/ensaio sem fingir que o ranking está concluído.
 - [ ] **Ter 01/12 (5 h)** - 1 h para suíte completa, typechecks e build; 1 h para estudo e README/escopo; 1 h para segundo e terceiro ensaios curtos de até 30 min cada, ou revisão equivalente se já ocorreram; 1 h para vídeo/capturas e cópia dos materiais; 1 h para correções críticas e conferência de persistência após reiniciar. Publicação online somente sem comprometer esses blocos e após conferir JWT_SECRET no Render. Nenhuma nova funcionalidade neste dia.
 
-### Destaques por acessos — recorte proposto para 30/11
+### Destaques por acessos — concluído em 30/11
 
-- [ ] Definir acesso como abertura intencional do detalhe/modal de um livro, e confirmar essa interpretação no início da implementação. Não contar a simples renderização dos cards nem o carregamento do catálogo.
-- [ ] Registrar o contador por livro no backend com persistência SQLite, para que a classificação represente o uso de todos os visitantes daquela API. Contagem apenas no navegador não representa popularidade global.
-- [ ] Atualizar o contador por uma operação explícita de escrita; manter GET de consulta sem incremento automático. Contar uma vez por abertura, sem duplicar eventos de clique.
-- [ ] Consultar os mais acessados, ordenar por contador decrescente e desempatar por um critério estável. Reutilizar a quantidade de cards e a estética da seção Em destaque existente.
-- [ ] Tratar base sem acessos com seleção inicial claramente identificada; não apresentar dados fictícios como acessos históricos. A medição começa quando a função entrar em uso e não recupera visitas passadas.
-- [ ] A falha no registro do acesso não deve impedir abrir o modal nem emprestar. Conferir ranking, persistência, base vazia e comportamento dos cards; evitar painel de métricas e rastreamento individual neste prazo.
+- [X] Contar abertura intencional do modal com ID real, sem contar a renderização dos cards.
+- [X] Criar coluna acessos com padrão zero e atualização do banco existente sem reset.
+- [X] Implementar registrarAcesso e listarDestaques no contrato, memória e SQLite; incrementar com uma operação SQL.
+- [X] Registrar POST /api/livros/:id/acessos com 204 ou 404 e GET /api/livros/destaques antes de /:id.
+- [X] Ordenar por acessos decrescentes e ID crescente no empate, retornando até quatro livros com acessos.
+- [X] Renderizar os cards reais na home, com carregamento, erro e mensagem de ausência de acessos. Não foi implementada seleção inicial: sem acessos, a seção mostra orientação para explorar o acervo.
+- [X] Preservar abertura do modal caso a contagem falhe; registrar a falha no console sem impedir empréstimo.
+- [X] Confirmar testes de ranking, limite, desempate, ID inexistente e rotas HTTP com memória/SQLite; usuária confirmou verificações completas e teste manual.
+- [ ] Fazer commit e integrar feat/destaques à main; conferir publicação separadamente, se utilizada.
+- [ ] Registrar os três ensaios. Conclusão de teste funcional não equivale a ensaio concluído.
 
-**Limite desta previsão:** persistência, API, interface e testes podem exigir mais de 3 h no desenvolvimento guiado. O bloco é uma meta de trabalho, não garantia de conclusão. Não consumir o dia de ensaio silenciosamente; registrar o estado se for necessário reestimar. Nenhum código de destaques foi alterado nesta atualização documental.
+A medição começa na implementação e conta aberturas, inclusive repetidas pela mesma pessoa; não mede visitantes únicos nem recupera visitas anteriores. A persistência vale no banco daquela API. Encerrar novas funcionalidades e dedicar o saldo de 30/11 e as 5 h de 01/12 à integração, materiais, estudo e ensaios. Não há duração real registrada do trabalho de hoje.
 
 ## 02/12 - Apresentação
 
@@ -196,7 +200,7 @@ As caixas por dia abaixo preservam as metas históricas, não representam o esta
 | Até 24/11 | Catálogo e cadastro online concluídos; login e JWT local testados; autorização e integração do front pendentes |
 | 25/11 | Login, sessão, saída e proteção do acervo concluídos localmente; backend de circulação incorporado; cliente de empréstimos iniciado |
 | Até 29/11 | Circulação, cadastro administrativo e histórico integrados e conferidos; PR #6 na main |
-| 30/11 | Meta de destaques por acessos, com escopo limitado, validação e primeiro ensaio |
+| 30/11 | Destaques concluídos e verificações confirmadas; merge e ensaios pendentes |
 | 01/12 | Três ensaios, instalação conferida e materiais prontos |
 | 02/12 | Apresentação |
 

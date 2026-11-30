@@ -30,5 +30,13 @@ export function abrirBanco(caminho: string = ":memory:"): Banco {
         banco.exec("ALTER TABLE livros ADD COLUMN editora TEXT NOT NULL DEFAULT ''")
     }
 
+    // acrescenta a coluna somente quando ele ainda não existe
+    const possuiAcesso = colunasLivros.some(coluna => coluna.name === "acessos")
+    if(!possuiAcesso) {
+        banco.exec(
+          "ALTER TABLE livros ADD COLUMN acessos INTEGER NOT NULL DEFAULT 0 CHECK (acessos >= 0)"   
+        )
+    }
+
     return banco
 }

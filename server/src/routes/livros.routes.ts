@@ -15,6 +15,14 @@ export function criarRotasLivros(c: LivrosController, autenticarUsuario : Reques
         .post(autenticarUsuario, exigirAdmin ,c.criar)                                  // POST   /api/livros          201
         .all(metodoNaoPermitido(["GET", "HEAD", "POST"]))
 
+    rotas.route("/:id/acessos")
+        .post(c.registrarAcesso)
+        .all(metodoNaoPermitido(["POST"]))
+    
+    rotas.route("/destaques")
+        .get(c.listarDestaques)
+        .all(metodoNaoPermitido(["GET", "HEAD"]))
+
     rotas.route("/:id")
         .get(c.obter)                                   // GET    /api/livros/L01      200 | 404
         .put(autenticarUsuario, exigirAdmin, c.substituir)                              // PUT    /api/livros/L01      200 | 400 | 404 | 409

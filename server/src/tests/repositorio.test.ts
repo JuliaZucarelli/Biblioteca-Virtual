@@ -60,6 +60,41 @@ describe.each(implementacoes)("contrato RepositorioAcervo: %s", (_nome, criar) =
         expect(await repo.quantidadeDisponivel("L08")).toBe(0)  // sem exemplares
     })
 
+    it("ordena destaques por acessos e respeita o limite", async () => {
+        expect(await repo.listarDestaques(4)).toEqual([])
+
+        await repo.registrarAcesso("L01")
+
+        await repo.registrarAcesso("L02")
+        await repo.registrarAcesso("L02")
+        await repo.registrarAcesso("L02")
+
+        await repo.registrarAcesso("L03")
+        await repo.registrarAcesso("L03")
+
+        const destaques = await repo.listarDestaques(2)
+
+        expect(destaques.map(livro => livro.id)).toEqual([
+            "L02",
+            "L03"
+        ])
+    })
+
+    it("desempata destaques pelo ID e rejeita acesso a livro inexistente", async () => {
+        expect(await repo.registrarAcesso("L999")).toBe(false)
+
+        expect(await repo.registrarAcesso("L02")).toBe(true)
+        expect(await repo.registrarAcesso("L01")).toBe(true)
+
+        const destaques = await repo.listarDestaques(4)
+
+        expect(destaques.map(livro => livro.id)).toEqual([
+            "L01",
+            "L02"
+        ])
+    })
+    
+
     describe("escrita", () => {
         const novoLivro = () => new Livro("L10", "Dom Casmurro", "Machado de Assis", "9780000009999", 1899, "Romance", "", "/img/x.jpg")
 

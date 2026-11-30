@@ -54,6 +54,44 @@ describe.each(implementacoes)("API REST de livros (repositório: %s)", (_nome, c
         app = criarApp(criarRepositorio(), undefined, tokens)
     })
 
+    describe("Destaques por acessos", () => {
+        it("registra acessos públicos e retorna o ranking", async () => {
+            await request(app)
+                .get("/api/livros/destaques")
+                .expect(200, [])
+
+            await request(app)
+                .post("/api/livros/L02/acessos")
+                .expect(204)
+
+            await request(app)
+                .post("/api/livros/L01/acessos")
+                .expect(204)
+
+            await request(app)
+                .post("/api/livros/L01/acessos")
+                .expect(204)
+
+            const resposta = await request(app)
+                .get("/api/livros/destaques")
+                .expect(200)
+
+            expect(
+                resposta.body.map((livro: { id: string }) => livro.id)
+            ).toEqual(["L01", "L02"])
+        })
+
+        it("retorna 404 ao registrar acesso a livro inexistente", async () => {
+            await request(app)
+                .post("/api/livros/L999/acessos")
+                .expect(404)
+
+            await request(app)
+                .get("/api/livros/destaques")
+                .expect(200, [])
+        })
+    })
+
     // ================= GET =================
     describe("GET /api e /api/saude", () => {
         it("GET /api apresenta a API e seus endpoints", async () => {

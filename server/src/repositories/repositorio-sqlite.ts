@@ -37,6 +37,34 @@ export class RepositorioSQLite implements RepositorioAcervo {
         return new Exemplar(e.id, e.livro_id, e.codigo, e.status as StatusExemplar)
     }
 
+    async registrarAcesso(livroId : string) : Promise<boolean> {
+        const resultado = this.banco
+            .prepare(
+                "UPDATE livros SET acessos = acessos + 1 WHERE id = ?" // acessor = acessor + 1 : incrementa diretamente no banco presenvando o contador existente
+            )
+            // fornece o valor do parâmetro com segurança
+            .run(livroId)
+            
+        // retorna true quando o livro um livro foi atualizado e false quando o ID não existe
+        return resultado.changes > 0
+    }
+
+    async listarDestaques(limite : number) : Promise<Livro[]> {
+        const linhas = this.banco
+            .prepare(
+                `SELECT id, isbn, titulo, autor, ano, genero, sinopse, capa, editora
+                FROM livros
+                WHERE acessos > 0 
+                ORDER BY acessos DESC, id ASC
+                LIMIT ?`
+            )
+
+            .all(limite) as LinhaLivro[]
+          
+        // transforma as linhas do SQLite em objeto Livro
+        return linhas.map(RepositorioSQLite.paraLivro)
+    }
+
     async listarLivros(): Promise<Livro[]> {
         const linhas = this.banco
             .prepare("SELECT id, isbn, titulo, autor, ano, genero, sinopse, capa, editora FROM livros ORDER BY id")

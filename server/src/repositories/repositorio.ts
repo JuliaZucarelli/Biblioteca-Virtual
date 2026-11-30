@@ -4,6 +4,8 @@ import {Exemplar, Acervo} from '../domain/exemplares';
 // Contrato que a interface usa para acessar os dados
 
 export interface RepositorioAcervo {
+    registrarAcesso(livroId : string) : Promise<boolean>
+    listarDestaques(limite : number) : Promise<Livro[]>
     listarLivros() : Promise < Livro[] >
     obterLivro(id : string) : Promise < Livro | undefined >
     listarExemplares(livroId : string) : Promise < Exemplar[] >
@@ -26,6 +28,9 @@ export interface OpcoesRepositorioMemoria {
 /* simular o comportamente de uma API ou banco de dados remoto,
 permite testar como o sistema reage a latência e falhas inesperadas */
 export class RepositorioMemoria implements RepositorioAcervo {
+    // vai guardar a quantidade de acessos de cada livro: a chave é o ID e o valor do contador
+    private readonly acessos = new Map<string, number>()
+
     constructor (
         private readonly acervo : Acervo,
         private readonly opcoes : OpcoesRepositorioMemoria = {}
@@ -82,4 +87,42 @@ export class RepositorioMemoria implements RepositorioAcervo {
         return this.responder(() => this.acervo.existeTombo(codigo))
     }
 
+    registrarAcesso(livroId : string) : Promise<boolean> {
+        return this.responder(() => {
+            const livro = this.acervo.obterLivro(livroId)
+
+            if(!livro) return false
+
+            const quantidadeAtual = this.acessos.get(livroId) ?? 0
+
+            this.acessos.set(livroId, quantidadeAtual + 1)
+
+            return true
+        })
+    }
+
+    listarDestaques(limite: number): Promise<Livro[]> {
+        return this.responder(() => {
+            return this.acervo.listarLivros()
+                // mantém apenas os livros com acessos
+                .filter(livro => 
+                    (this.acessos.get(livro.id) ?? 0) > 0
+                )
+                // ordena do maior contador para o menor
+                .sort((a, b) => {
+                    const acessoA = this.acessos.get(a.id) ?? 0
+                    const acessoB = this.acessos.get(b.id) ?? 0
+
+                    // resolve contagens diferentes
+                    if(acessoA !== acessoB) {
+                        return acessoB - acessoA
+                    }
+
+                    // quando há empate, compara os IDs em ordem crescente
+                    return a.id < b.id ? - 1 : a.id > b.id ? 1 : 0
+                })
+                // retorna somente a quantidade solicitada
+                .slice(0, limite)
+        })
+    }
 }

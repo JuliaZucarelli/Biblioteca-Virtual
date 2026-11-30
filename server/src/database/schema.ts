@@ -19,7 +19,8 @@ CREATE TABLE IF NOT EXISTS livros (
     genero   TEXT NOT NULL,
     sinopse  TEXT NOT NULL DEFAULT '',
     capa     TEXT NOT NULL DEFAULT '',
-    editora  TEXT NOT NULL DEFAULT ''
+    editora  TEXT NOT NULL DEFAULT '',
+    acessos  INTEGER NOT NULL DEFAULT 0 CHECK (acessos >= 0)
 );
 
 CREATE TABLE IF NOT EXISTS exemplares (
