@@ -172,8 +172,14 @@ export function obterSessao() : RespostaLogin | null {
 }
 
 // remove a sessaão salva naquela aba
+export function salvarSessao(sessao: RespostaLogin): void {
+    sessionStorage.setItem("biblioteca.sessao", JSON.stringify(sessao))
+    window.dispatchEvent(new Event("biblioteca:sessao-alterada"))
+}
+
 export function encerrarSessao() : void {
     sessionStorage.removeItem("biblioteca.sessao")
+    window.dispatchEvent(new Event("biblioteca:sessao-alterada"))
 }
 
 // lista os exemplares

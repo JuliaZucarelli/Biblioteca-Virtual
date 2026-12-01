@@ -314,7 +314,7 @@
 .emprestimos-card__devolution {
   grid-column: 2;
 
-  color: var(--color-danger);
+  color: var(--color-danger-text);
   font-weight: 700;
 }
 
@@ -325,7 +325,7 @@
 .emprestimos-card__penalty {
   grid-column: 3;
 
-  color: var(--color-danger);
+  color: var(--color-danger-text);
   font-weight: 500;
 }
 
@@ -341,7 +341,7 @@
   margin: 0;
   white-space: nowrap;
 
-  color: var(--color-warning);
+  color: var(--color-lilac-text);
   cursor: pointer;
   transition: color 0.2s ease, transform 0.2s ease;
 }
@@ -372,6 +372,7 @@
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
+  max-width: 640px;
 
   gap: 16px;
   margin-top: 24px;
@@ -397,7 +398,6 @@
 /* cartão de perfil (foto + nome + email) */
 .perfil-card--profile {
   width: 100%;
-  max-width: 620px;
   gap: 20px;
   padding: 20px 24px;
 }
@@ -455,13 +455,14 @@
 
 /* cartões de estatística */
 .perfil-stats-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
   gap: 16px;
 }
 
 .perfil-card--stat {
-  width: 148px;
+  width: 100%;
   height: 132px;
   flex-shrink: 0;
 
@@ -506,11 +507,16 @@
 /* cartão de preferências */
 .perfil-card--preferences {
   width: 100%;
-  max-width: 620px;
   flex-direction: column;
   align-items: stretch;
   gap: 0;
   padding: 20px 24px;
+}
+
+@media (max-width: 760px) {
+  .perfil-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .perfil-card__preference {
