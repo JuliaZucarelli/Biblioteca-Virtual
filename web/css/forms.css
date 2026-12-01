@@ -176,6 +176,7 @@
 }
 
 .cadastro-field input,
+.cadastro-field select,
 .cadastro-field textarea {
   width: 100%;
   padding: 0 var(--space-4);
@@ -190,7 +191,8 @@
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.cadastro-field input {
+.cadastro-field input,
+.cadastro-field select {
   height: 44px;
 }
 
@@ -208,11 +210,13 @@
 }
 
 .cadastro-field input:hover,
+.cadastro-field select:hover,
 .cadastro-field textarea:hover {
   border-color: var(--color-text-muted);
 }
 
 .cadastro-field input:focus,
+.cadastro-field select:focus,
 .cadastro-field textarea:focus {
   /* background: var(--color-bg-elevated); */
   border-color: var(--color-text-secondary);
@@ -277,4 +281,19 @@
   margin: var(--space-1, 4px) 0 0;
   font-size: 12px;
   color: var(--color-text-secondary);
+}
+
+.exemplar-form {
+  width: 100%;
+  max-width: 930px;
+  padding: 24px;
+  background: var(--color-bg-header);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.cadastro-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }

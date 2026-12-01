@@ -4,4 +4,5 @@ import "./emprestimos"
 import "./cadastro-livro"
 import "./historico"
 import "./destaques"
+import "./conta"
 

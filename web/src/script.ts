@@ -2,6 +2,7 @@ import { elementoFocado, porId } from "./dom";
 import { 
   cadastrarUsuario, 
   iniciarSessao, 
+  salvarSessao,
   obterSessao, 
   encerrarSessao, 
   listarExemplares, 
@@ -284,6 +285,19 @@ function atualizarAreaAdministrativa() : void {
 
 function atualizarPerfil(): void {
     const sessao = obterSessao()
+    const partes = sessao?.usuario.nome.trim().split(/\s+/).filter(Boolean) ?? []
+    const iniciais = (partes.length > 1
+        ? partes[0]!.charAt(0) + partes[partes.length - 1]!.charAt(0)
+        : partes[0]?.charAt(0) ?? ""
+    ).toLocaleUpperCase("pt-BR")
+
+    document.querySelectorAll<HTMLButtonElement>(".avatar--button").forEach(botao => {
+        botao.textContent = sessao ? iniciais : "Entrar"
+        botao.classList.toggle("topbar__login", !sessao)
+        botao.setAttribute("aria-label", sessao
+            ? `Abrir conta de ${sessao.usuario.nome}` : "Entrar na conta")
+        botao.title = sessao ? `Conectado como ${sessao.usuario.nome}` : "Entrar na conta"
+    })
 
     document.querySelectorAll<HTMLElement>(
         ".sidebar__profile"
@@ -315,13 +329,7 @@ function atualizarPerfil(): void {
         }
 
         if (avatar) {
-            avatar.textContent = sessao.usuario.nome
-                .trim()
-                .split(/\s+/)
-                .map(parte => parte.charAt(0))
-                .slice(0, 2)
-                .join("")
-                .toLocaleUpperCase("pt-BR")
+            avatar.textContent = iniciais
         }
     })
 }
@@ -330,18 +338,24 @@ function atualizarPerfil(): void {
 
 function iniciarLogin(): void {
   const loginOverlay = porId("loginOverlay");
+  const openBtn = document.querySelector<HTMLButtonElement>(".avatar--button"); // avatar da topbar
+  openBtn?.addEventListener("click", () => {
+    if(obterSessao()) {
+      window.location.href = "conta.html"
+    } else if(!loginOverlay) {
+      window.location.href = "index.html?login=1"
+    }
+  })
   if (!loginOverlay) return; // página sem o modal de login
 
-  const openBtn = document.querySelector<HTMLButtonElement>(".avatar--button"); // avatar da topbar
   const closeBtn = porId<HTMLButtonElement>("closeLogin");
   const form = porId<HTMLFormElement>("loginForm");
   const emailInput = porId<HTMLInputElement>("email");
   const passwordInput = porId<HTMLInputElement>("password");
   const errorEl = porId("loginError");
   const sairBtn = porId<HTMLButtonElement>("sairConta")
-  const forgotBtn = document.querySelector<HTMLButtonElement>(".login-modal__Fpassword");
 
-  if (!openBtn || !closeBtn || !form || !emailInput || !passwordInput || !errorEl || !forgotBtn) {
+  if (!openBtn || !closeBtn || !form || !emailInput || !passwordInput || !errorEl) {
     console.warn(
       'Login: algum elemento do modal não foi encontrado (o <form> precisa de id="loginForm").',
     );
@@ -375,7 +389,12 @@ function iniciarLogin(): void {
     lastFocused?.focus();
   }
 
-  openBtn.addEventListener("click", openLogin);
+  openBtn.addEventListener("click", () => {
+    if(!obterSessao()) openLogin()
+  });
+  if(new URLSearchParams(window.location.search).get("login") === "1" && !obterSessao()) {
+    openLogin()
+  }
   closeBtn.addEventListener("click", closeLogin);
 
   sairBtn?.addEventListener("click", () => {
@@ -460,15 +479,25 @@ function iniciarLogin(): void {
       cadastroMensagem.textContent = "Cadastrando..."
 
       try {
+        const senha = cadastroSenha.value
         const usuario = await cadastrarUsuario({
           nome : cadastroNome.value,
           email : cadastroEmail.value,
-          senha : cadastroSenha.value,
+          senha,
         });
 
         cadastroForm.reset();
-
-        cadastroMensagem.textContent = `Conta de ${usuario.nome} criada com sucesso!`;
+        cadastroMensagem.textContent = "Conta criada! Entrando..."
+        try {
+          const sessao = await iniciarSessao({email: usuario.email, senha})
+          salvarSessao(sessao)
+          cadastroOverlay?.classList.remove("is-open")
+          closeLogin()
+          cadastroMensagem.textContent = ""
+        } catch {
+          // A conta já existe: uma falha de login não deve levar a um novo cadastro.
+          cadastroMensagem.textContent = "Sua conta foi criada, mas não foi possível entrar automaticamente. Volte ao login para entrar."
+        }
       } catch (erro : unknown) {
         cadastroMensagem.textContent = 
           erro instanceof Error ? erro.message : "Não foi possível realizar o cadastro.";
@@ -491,6 +520,8 @@ function iniciarLogin(): void {
   form.addEventListener("submit", async (e) => {
     // impede que o formulário recarregue a página
     e.preventDefault()
+    const entrarBotao = form.querySelector<HTMLButtonElement>('button[type="submit"]')
+    if(entrarBotao?.disabled) return
 
     const email = emailInput.value.trim()
     const password = passwordInput.value
@@ -502,6 +533,7 @@ function iniciarLogin(): void {
     }
 
     errorEl.textContent = "Entrando..."
+    if(entrarBotao) entrarBotao.disabled = true
 
     // mostra o nome retornando quando o login funciona e limpa a senha do formulário
     try {
@@ -512,13 +544,7 @@ function iniciarLogin(): void {
       })
 
       // guarda os dados no navegador durante a sessão daquela aba
-      sessionStorage.setItem(
-        "biblioteca.sessao",
-        JSON.stringify(sessao) // transforma o objeto com token e dados públicos do usuário em texto
-      )
-
-      atualizarAreaAdministrativa()
-      atualizarPerfil()
+      salvarSessao(sessao)
 
       // mostrar o botão após um login bem sucedido 
       if(sairBtn) {
@@ -528,11 +554,14 @@ function iniciarLogin(): void {
       errorEl.textContent = `Login realizado! Olá, ${sessao.usuario.nome}`
 
       passwordInput.value = ""
+      closeLogin()
     } catch (erro : unknown) {
       errorEl.textContent = // exibe a mensagem de erro como credenciais inválidas
         erro instanceof Error
         ? erro.message
         : "Não foi possível entrar na conta."
+    } finally {
+      if(entrarBotao) entrarBotao.disabled = false
     }
   })
 }
@@ -540,3 +569,7 @@ iniciarModalLivro()
 iniciarLogin()
 atualizarAreaAdministrativa()
 atualizarPerfil()
+window.addEventListener("biblioteca:sessao-alterada", () => {
+  atualizarAreaAdministrativa()
+  atualizarPerfil()
+})

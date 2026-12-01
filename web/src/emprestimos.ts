@@ -8,6 +8,7 @@ function criarCardEmprestimo(emprestimo : EmprestimoResumo, livro : LivroResumo 
     // representa o card
     const card = document.createElement("article") 
     card.className = "emprestimos-card"
+    card.dataset.atrasado = String(emprestimo.atrasado)
 
     // cria a imagem da capa do livro 
     const capa = document.createElement("div")
@@ -114,6 +115,7 @@ function criarCardEmprestimo(emprestimo : EmprestimoResumo, livro : LivroResumo 
 
                 const novoCard = criarCardEmprestimo(atualizado, livro)
                 card.replaceWith(novoCard)
+                atualizarAvisoAtraso()
 
                 if(status) {
                     status.textContent = `Empréstimo de ${atualizado.livroTitulo} renovado com sucesso.`
@@ -151,6 +153,7 @@ function criarCardEmprestimo(emprestimo : EmprestimoResumo, livro : LivroResumo 
                 const resultado = await devolverEmprestimo(emprestimo.id)
 
                 card.remove()
+                atualizarAvisoAtraso()
 
                 if(status) {
                     const lista = porId("emprestimosLista")
@@ -181,6 +184,13 @@ function criarCardEmprestimo(emprestimo : EmprestimoResumo, livro : LivroResumo 
     return card
 }
 
+
+function atualizarAvisoAtraso(): void {
+    const aviso = porId("avisoAtraso")
+    if(aviso) {
+        aviso.hidden = !document.querySelector('#emprestimosLista [data-atrasado="true"]')
+    }
+}
 
 async function iniciarEmprestimos() : Promise<void> {
     const lista = porId("emprestimosLista")
@@ -216,6 +226,7 @@ async function iniciarEmprestimos() : Promise<void> {
             const card = criarCardEmprestimo(emprestimo, livro)
             lista.append(card)
         }
+        atualizarAvisoAtraso()
 
         // mostra a mensagem de lista vazia quando a API retorna []
         if(emprestimos.length === 0) {

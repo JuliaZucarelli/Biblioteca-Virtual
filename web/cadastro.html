@@ -76,21 +76,6 @@
             </svg>
             cadastrar novo livro
           </a>
-          <a class="nav-item" href="admin.html">
-            <svg
-              class="nav-item__icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="3"></circle>
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-              ></path>
-            </svg>
-            admin
-          </a>
         </div>
 
         <div class="sidebar__profile">
@@ -133,13 +118,8 @@
 
           <div class="topbar__actions">
             <!-- adicionar link para abrir na pagina conta -->
-            <button class="icon-button" aria-label="Ver notificações">
-              <svg class="icon-button__icon" aria-hidden="true">
-                <use href="./img/icons/icon-notificacao.svg"></use>
-              </svg>
-            </button>
-            <button class="avatar avatar--button" aria-label="Abrir conta">
-              JZ
+            <button class="avatar avatar--button topbar__login" aria-label="Entrar na conta">
+              Entrar
             </button>
           </div>
         </header>
@@ -279,7 +259,7 @@
             <section aria-labelledby="tituloAdicionarExemplar">
               <h3 id="tituloAdicionarExemplar">Adicionar exemplar</h3>
 
-              <form id="exemplarForm">
+              <form id="exemplarForm" class="exemplar-form">
                 <div class="cadastro-field">
                   <label for="exemplarLivro">Livro</label>
 

@@ -132,6 +132,26 @@
   cursor: pointer;
 }
 
+.avatar--button.topbar__login {
+  width: auto;
+  min-width: 78px;
+  padding: 0 16px;
+}
+
+.perfil-grid[hidden] {
+  display: none;
+}
+
+.conta-sair {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 /* TOPBAR */
 .topbar {
   height: 80px;
