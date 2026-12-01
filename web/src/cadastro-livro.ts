@@ -17,6 +17,21 @@ function iniciarCadastroLivro(): void {
 
     // capa escolhida no computador, já reduzida (data URL); tem prioridade sobre o caminho digitado
     let capaEnviada = ""
+    let preparandoCapa = false
+    let enviandoCadastro = false
+    let versaoCapa = 0
+
+    const atualizarBotao = (): void => {
+        botao.disabled = preparandoCapa || enviandoCadastro
+    }
+
+    // Invalida preparações anteriores, que podem terminar depois da troca ou limpeza.
+    const cancelarPreparacao = (): void => {
+        versaoCapa += 1
+        preparandoCapa = false
+        capaEnviada = ""
+        atualizarBotao()
+    }
 
     if(capaInput && previa) {
         const atualizarPrevia = (): void => {
@@ -34,31 +49,48 @@ function iniciarCadastroLivro(): void {
 
         capaInput.addEventListener("input", () => {
             // digitar um caminho substitui a imagem escolhida
-            capaEnviada = ""
+            cancelarPreparacao()
             if(arquivoInput) arquivoInput.value = ""
+            if(capaMensagem) capaMensagem.textContent = ""
             atualizarPrevia()
         })
 
         arquivoInput?.addEventListener("change", async () => {
+            cancelarPreparacao()
             const arquivo = arquivoInput.files?.[0]
-            if(!arquivo) return
+            if(!arquivo) {
+                if(capaMensagem) capaMensagem.textContent = ""
+                atualizarPrevia()
+                return
+            }
 
+            const versaoAtual = versaoCapa
+            preparandoCapa = true
+            atualizarBotao()
+            atualizarPrevia()
             if(capaMensagem) capaMensagem.textContent = "Preparando imagem..."
 
             try {
-                capaEnviada = await prepararCapa(arquivo)
+                const capa = await prepararCapa(arquivo)
+                if(versaoAtual !== versaoCapa) return
+                capaEnviada = capa
                 capaInput.value = ""
                 if(capaMensagem) capaMensagem.textContent = `Capa pronta: ${arquivo.name}`
             } catch(erro : unknown) {
+                if(versaoAtual !== versaoCapa) return
                 capaEnviada = ""
                 arquivoInput.value = ""
                 if(capaMensagem) {
                     capaMensagem.textContent =
                         erro instanceof Error ? erro.message : "Não foi possível usar essa imagem."
                 }
+            } finally {
+                if(versaoAtual === versaoCapa) {
+                    preparandoCapa = false
+                    atualizarBotao()
+                    atualizarPrevia()
+                }
             }
-
-            atualizarPrevia()
         })
 
         previa.addEventListener("load", () => {
@@ -68,7 +100,7 @@ function iniciarCadastroLivro(): void {
             previa.hidden = true
         })
         form.addEventListener("reset", () => {
-            capaEnviada = ""
+            cancelarPreparacao()
             previa.hidden = true
             previa.removeAttribute("src")
             if(capaMensagem) capaMensagem.textContent = ""
@@ -83,11 +115,12 @@ function iniciarCadastroLivro(): void {
     form.addEventListener("submit", async (evento) => {
         evento.preventDefault()
 
-        if(botao.disabled) return
+        if(preparandoCapa || enviandoCadastro) return
 
         const campos = new FormData(form)
 
-        botao.disabled = true
+        enviandoCadastro = true
+        atualizarBotao()
         mensagem.textContent = "Cadastrando livro..."
 
         try {
@@ -121,7 +154,8 @@ function iniciarCadastroLivro(): void {
                     ? erro.message
                     : "Não foi possível cadastrar o livro."
         } finally {
-            botao.disabled = false
+            enviandoCadastro = false
+            atualizarBotao()
         }
     })
 }
