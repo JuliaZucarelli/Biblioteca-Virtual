@@ -60,7 +60,8 @@ export function criarApp(
     // preflightContinue: o cors só acrescenta seus cabeçalhos e deixa o OPTIONS seguir até a rota,
     // que responde com o cabeçalho Allow (métodos aceitos naquele recurso)
     app.use(cors({ preflightContinue: true }))
-    app.use(express.json())
+    // 300kb: o corpo de um livro pode levar a capa em base64 (até ~200 mil caracteres)
+    app.use(express.json({ limit: "300kb" }))
 
     // GET /api: apresentação da API, com o que ela oferece
     app.get("/api", (_req, res) => {

@@ -1,6 +1,7 @@
 import { porId } from "./dom";
 import { listarMeusEmprestimos, listarLivros, renovarEmprestimo, devolverEmprestimo } from "./api";
 import type { EmprestimoResumo, LivroResumo } from "./api";
+import { urlDaCapa } from "./formato";
 
 
 function criarCardEmprestimo(emprestimo : EmprestimoResumo, livro : LivroResumo | undefined) : HTMLElement {
@@ -15,7 +16,7 @@ function criarCardEmprestimo(emprestimo : EmprestimoResumo, livro : LivroResumo 
     if(livro?.capa) {
         const imagem = document.createElement("img")
 
-        imagem.src = import.meta.env.BASE_URL + livro.capa.replace(/^\/+/, "")
+        imagem.src = urlDaCapa(livro.capa)
 
         imagem.alt = `Capa de ${emprestimo.livroTitulo}`
 

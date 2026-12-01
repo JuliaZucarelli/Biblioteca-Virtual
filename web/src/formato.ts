@@ -11,3 +11,12 @@ export function formatarData(iso: string): string {
 export function formatarMoeda(centavos: number): string {
   return (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
+
+// endereço usável em <img src>: imagem enviada (data:) e links http ficam como estão;
+// caminhos como "/img/livro.jpg" são resolvidos a partir da base do site
+export function urlDaCapa(capa: string): string {
+  const valor = capa.trim();
+  if (!valor) return "";
+  if (/^(data:|https?:)/i.test(valor)) return valor;
+  return import.meta.env.BASE_URL + valor.replace(/^\/+/, "");
+}

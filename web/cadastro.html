@@ -160,11 +160,17 @@
                 <div class="cadastro-card__row">
                   <div class="cadastro-card__cover">
                     <img class="cadastro-card__cover-preview" src="" alt="" />
+                    <label class="cadastro-card__cover--label" for="capaArquivo"></label>
+                    <input
+                      type="file"
+                      id="capaArquivo"
+                      accept="image/png,image/jpeg,image/webp"
+                    />
                   </div>
 
                   <div class="cadastro-card__fields">
                     <div class="cadastro-field cadastro-field--full">
-                      <label for="capaCaminho">Caminho da capa</label>
+                      <label for="capaCaminho">ou caminho/endereço da capa (opcional)</label>
                       <input
                         type="text"
                         name="capa"
@@ -172,6 +178,10 @@
                         placeholder="/img/livro-demonstracao.jpg"
                         maxlength="300"
                       />
+                      <p class="cadastro-field__hint" id="capaMensagem" role="status">
+                        Clique no quadro ao lado para escolher a imagem (JPG, PNG ou WebP).
+                        Ela é reduzida automaticamente.
+                      </p>
                     </div>
                     <div class="cadastro-field">
                       <label for="titulo">título</label>

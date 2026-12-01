@@ -1,6 +1,7 @@
 import { porId } from "./dom";
 import { listarLivros } from "./api";
 import type { LivroResumo } from "./api";
+import { urlDaCapa } from "./formato";
 
 // função que recebe um livro e monsta a estrutura em memoria
 export function criarCardLivro(livro: LivroResumo): HTMLElement {
@@ -49,7 +50,7 @@ export function criarCardLivro(livro: LivroResumo): HTMLElement {
 
   const imagem = document.createElement("img")
   // replace: remove a barra inicial / import.meta.env.BASE_URL: fornece a base configurada pelo vite
-  imagem.src = import.meta.env.BASE_URL + livro.capa.replace(/^\/+/, "")
+  imagem.src = urlDaCapa(livro.capa)
   imagem.alt = `Capa do livro ${livro.titulo}`
   imagem.loading = "lazy"
 
